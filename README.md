@@ -21,6 +21,8 @@ npm run build    # gera dist/
 npm run deploy   # build + publica dist/ na branch gh-pages (GitHub Pages)
 ```
 
+Precisa do [gh CLI](https://cli.github.com) logado na conta `Deivison-Costa` (`gh auth status`).
+
 ## Onde mexer
 
 - `src/data/profile.ts`: todo o conteúdo (contato, stack, experiências, projetos, FAQ)
