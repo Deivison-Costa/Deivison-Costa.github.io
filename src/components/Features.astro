@@ -165,7 +165,7 @@ const faces = [
           <div class="window vision-window">
             <div class="window-bar">
               <span class="channel"><Icon name="scan" size={14} />pipe-plus · reconhecimento</span>
-              <span class="live"><i></i>processando</span>
+              <span class="live"><span class="status-spinner"></span><span class="status-sheen">processando</span></span>
             </div>
             <div class="faces">
               {
@@ -237,8 +237,8 @@ const faces = [
                 <path class="road road-b" d="M120 -10 C130 60 110 120 150 200" />
                 <path class="road road-b" d="M430 -10 C420 60 470 130 450 200" />
                 <path class="route" pathLength="1" d="M-10 150 C80 150 90 60 180 64 S300 150 380 120 S470 30 610 40" />
-                <g class="pin" transform="translate(380 120)">
-                  <circle r="10" class="pin-pulse" />
+                <g class="pin" transform="translate(180 64)">
+                  <circle r="9" class="pin-halo" />
                   <circle r="4.5" class="pin-dot" />
                 </g>
               </svg>
@@ -734,18 +734,10 @@ const faces = [
     font-size: 12px;
   }
 
-  .live i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--lilac);
-    animation: live 1.4s ease-in-out infinite;
-  }
-
-  @keyframes live {
-    50% {
-      opacity: 0.3;
-    }
+  .live .status-spinner {
+    width: 11px;
+    height: 11px;
+    color: var(--lilac);
   }
 
   .faces {
@@ -799,7 +791,7 @@ const faces = [
     border-radius: var(--radius-pill);
     background: var(--lilac);
     color: var(--text-on-light);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 10px;
     font-weight: 600;
     opacity: 0;
@@ -912,28 +904,16 @@ const faces = [
     }
   }
 
-  .pin-pulse {
-    fill: rgba(97, 201, 133, 0.25);
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pin 1.8s ease-out infinite;
+  .pin-halo {
+    fill: rgba(97, 201, 133, 0.2);
+    stroke: rgba(97, 201, 133, 0.45);
+    stroke-width: 1;
   }
 
   .pin-dot {
     fill: var(--green);
     stroke: var(--bg-canvas);
     stroke-width: 2;
-  }
-
-  @keyframes pin {
-    from {
-      transform: scale(0.6);
-      opacity: 1;
-    }
-    to {
-      transform: scale(2.4);
-      opacity: 0;
-    }
   }
 
   .vehicle {
@@ -996,7 +976,6 @@ const faces = [
   }
 
   .readout b {
-    font-family: var(--font-mono);
     font-size: 18px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -1070,8 +1049,8 @@ const faces = [
     margin: 8px 0 0;
     overflow: hidden;
     color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

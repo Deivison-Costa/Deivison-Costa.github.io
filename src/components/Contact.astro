@@ -21,7 +21,7 @@ const cvKb = 129; // tamanho aproximado do PDF em /public
         </div>
         <header>
           <span class="card-icon"><Icon name="mail" size={22} /></span>
-          <span class="mono-tag">Canal preferido</span>
+          <span class="label-tag">Canal preferido</span>
         </header>
         <div class="card-body">
           <h3>E-mail</h3>
@@ -38,7 +38,7 @@ const cvKb = 129; // tamanho aproximado do PDF em /public
       <article class="card card-cv" data-reveal style="--reveal-i:1">
         <header>
           <span class="card-icon"><Icon name="file" size={22} /></span>
-          <span class="mono-tag">PDF · {cvKb} KB</span>
+          <span class="label-tag">PDF · {cvKb} KB</span>
         </header>
         <div class="card-body">
           <h3>Currículo</h3>
@@ -86,7 +86,7 @@ const cvKb = 129; // tamanho aproximado do PDF em /public
       <div class="card card-where" data-reveal style="--reveal-i:5">
         <header>
           <span class="card-icon"><Icon name="pin" size={22} /></span>
-          <span class="mono-tag">UTC−3</span>
+          <span class="label-tag">UTC−3</span>
         </header>
         <div class="card-body">
           <h3>{profile.location.replace(", Brasil", "")}</h3>
@@ -231,7 +231,7 @@ const cvKb = 129; // tamanho aproximado do PDF em /public
     color: var(--paper);
   }
 
-  .card .mono-tag {
+  .card .label-tag {
     background: var(--paper-chip);
     color: var(--text-on-light);
   }
@@ -250,8 +250,8 @@ const cvKb = 129; // tamanho aproximado do PDF em /public
 
   .card-value {
     margin: 8px 0 0;
-    font-family: var(--font-mono);
-    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
     font-weight: 500;
     overflow-wrap: anywhere;
   }
@@ -266,7 +266,7 @@ const cvKb = 129; // tamanho aproximado do PDF em /public
 
   .card-note b {
     color: var(--text-on-light);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
   }
 

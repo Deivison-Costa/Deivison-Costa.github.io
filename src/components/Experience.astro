@@ -50,7 +50,7 @@ import Icon from "./Icon.astro";
               <details open={i < 3}>
                 <summary>
                   <span class="period">
-                    {e.start} — {e.end}
+                    {e.start} — {e.current ? <span class="now">Atual</span> : e.end}
                   </span>
                   <span class="role">{e.role}</span>
                   <span class="company">
@@ -180,14 +180,24 @@ import Icon from "./Icon.astro";
 
   .dot.current {
     background: var(--green);
-    box-shadow: 0 0 0 0 rgba(97, 201, 133, 0.6);
-    animation: dot-ping 2s ease-out infinite;
+    box-shadow:
+      0 0 0 1px rgba(97, 201, 133, 0.5),
+      0 0 0 5px rgba(97, 201, 133, 0.14);
   }
 
-  @keyframes dot-ping {
-    to {
-      box-shadow: 0 0 0 9px rgba(97, 201, 133, 0);
-    }
+  .now {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 0 7px;
+    border-radius: var(--radius-pill);
+    background: rgba(97, 201, 133, 0.14);
+    color: var(--green);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 1px;
   }
 
   summary {
@@ -213,10 +223,9 @@ import Icon from "./Icon.astro";
   .period {
     grid-column: 1;
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    font-weight: 500;
   }
 
   .role {

@@ -241,10 +241,9 @@ button {
 .eyebrow {
   margin: 0 0 14px;
   color: var(--lilac);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -290,18 +289,60 @@ button {
   flex: none;
 }
 
-.mono-tag {
+/* etiqueta em Inter caixa-alta (mesmo padrão dos rótulos do OpenBot) */
+.label-tag {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* ───────────── Status (sem bolinhas pulsantes) ─────────────
+   - .status-sheen: brilho que percorre o texto (padrão do OpenBot Teams)
+   - .status-spinner: anel girando para "em andamento" (padrão dos workflows) */
+
+.status-sheen {
+  --sheen-base: var(--text-muted);
+  --sheen-high: var(--text-primary);
+  background: linear-gradient(100deg, var(--sheen-base) 42%, var(--sheen-high) 50%, var(--sheen-base) 58%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: status-sheen 2.8s ease-in-out infinite;
+}
+
+@keyframes status-sheen {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.status-spinner {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: status-spin 800ms linear infinite;
+}
+
+@keyframes status-spin {
+  to {
+    rotate: 360deg;
+  }
 }
 
 /* ───────────── Entrada do hero (stagger com blur) ───────────── */

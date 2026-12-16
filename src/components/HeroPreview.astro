@@ -362,7 +362,7 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
                           <BrandIcon slug="githubactions" size={12} /> deploy.yml · main
                         </span>
                         <span class="log-status">
-                          <i /> concluído
+                          <Icon name="circle-check" size={13} /> concluído
                         </span>
                       </div>
                       <ol class="log">
@@ -416,7 +416,7 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
                           <BrandIcon slug="influxdb" size={12} /> velocidade média · km/h
                         </span>
                         <span class="log-status">
-                          <i /> ao vivo
+                          <span class="status-sheen live-sheen">ao vivo</span>
                         </span>
                       </div>
                       <svg class="chart" viewBox="0 0 520 140" preserveAspectRatio="none" aria-hidden="true">
@@ -425,7 +425,6 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
                         </g>
                         <path class="chart-area" d="M0 110 C40 100 60 70 100 76 S160 40 200 52 S260 96 300 84 S360 30 400 38 S470 64 520 46 V140 H0Z" />
                         <path class="chart-line" pathLength="1" d="M0 110 C40 100 60 70 100 76 S160 40 200 52 S260 96 300 84 S360 30 400 38 S470 64 520 46" />
-                        <circle class="chart-dot" cx="520" cy="46" r="4" />
                       </svg>
                       <div class="chart-path">
                         <span><BrandIcon slug="mqtt" size={11} />MQTT</span>
@@ -1159,7 +1158,7 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
     padding: 8px 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     color: var(--text-muted);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
   }
 
@@ -1177,19 +1176,10 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
     color: var(--success);
   }
 
-  .log-status i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--success);
-    box-shadow: 0 0 0 0 rgba(49, 207, 118, 0.6);
-    animation: ping 1.6s ease-out infinite;
-  }
-
-  @keyframes ping {
-    to {
-      box-shadow: 0 0 0 8px rgba(49, 207, 118, 0);
-    }
+  .live-sheen {
+    --sheen-base: var(--success);
+    --sheen-high: #e4fbec;
+    font-weight: 600;
   }
 
   .log {
@@ -1247,18 +1237,31 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
     stroke: none;
   }
 
+  /* pontos de referência entram um a um quando a conversa abre, depois ficam parados */
   .fs-points circle {
     fill: var(--lilac);
-    animation: blink-dot 1.8s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fs-point-in 420ms var(--spring) backwards;
   }
 
-  .fs-points circle:nth-child(2n) {
-    animation-delay: 0.4s;
+  .fs-points circle:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .fs-points circle:nth-child(3) {
+    animation-delay: 180ms;
+  }
+  .fs-points circle:nth-child(4) {
+    animation-delay: 270ms;
+  }
+  .fs-points circle:nth-child(5) {
+    animation-delay: 360ms;
   }
 
-  @keyframes blink-dot {
-    50% {
-      opacity: 0.2;
+  @keyframes fs-point-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
     }
   }
 
@@ -1327,20 +1330,6 @@ const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validaç�
   @keyframes draw {
     to {
       stroke-dashoffset: 0;
-    }
-  }
-
-  .chart-dot {
-    fill: var(--teal);
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pulse-dot 1.4s ease-in-out infinite;
-  }
-
-  @keyframes pulse-dot {
-    50% {
-      transform: scale(1.6);
-      opacity: 0.6;
     }
   }
 
