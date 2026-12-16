@@ -1,0 +1,215 @@
+---
+import { nav, profile } from "../data/profile";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+
+const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: "Navegação",
+    links: [...nav, { label: "Perguntas", href: "#faq" }].map((n) => ({ label: n.label, href: n.href })),
+  },
+  {
+    title: "Contato",
+    links: [
+      { label: "E-mail", href: `mailto:${profile.email}` },
+      { label: "LinkedIn", href: profile.linkedin, external: true },
+      { label: "GitHub", href: profile.github, external: true },
+      { label: "WhatsApp", href: profile.whatsapp, external: true },
+    ],
+  },
+  {
+    title: "Arquivos",
+    links: [
+      { label: "Currículo (PDF)", href: profile.cv, download: true },
+      { label: "Abrir currículo", href: profile.cv, external: true },
+    ],
+  },
+] as { title: string; links: { label: string; href: string; external?: boolean; download?: boolean }[] }[];
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="#conteudo" aria-label="Voltar ao topo">
+        <Logo size={32} />
+        <span>{profile.displayName}</span>
+      </a>
+      <p>{profile.role}. {profile.headline}.</p>
+      <div class="socials">
+        <a class="social" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" size={18} /></a>
+        <a class="social" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" size={18} /></a>
+        <a class="social" href={profile.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" size={18} /></a>
+        <a class="social" href={`mailto:${profile.email}`} aria-label="E-mail"><Icon name="mail" size={18} /></a>
+      </div>
+    </div>
+
+    <nav class="footer-cols" aria-label="Rodapé">
+      {
+        columns.map((col) => (
+          <div>
+            <h2>{col.title}</h2>
+            <ul>
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined} download={l.download || undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© {year} {profile.name}</span>
+    <span class="made"><Icon name="pin" size={13} /> Feito em Ribeirão Preto, SP</span>
+    <a class="to-top" href="#conteudo">Voltar ao topo <Icon name="arrow-up" size={14} /></a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    border-top: 1px solid var(--card-border);
+    background: var(--bg-sidebar);
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    width: min(100%, var(--page-max));
+    margin: 0 auto;
+    padding: 64px var(--gutter) 48px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .footer-brand p {
+    max-width: 36ch;
+    margin: 16px 0 24px;
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .socials {
+    display: flex;
+    gap: 8px;
+  }
+
+  .social {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    transition:
+      color var(--dur-normal) ease,
+      border-color var(--dur-normal) ease,
+      background var(--dur-normal) ease;
+  }
+
+  .social:hover,
+  .social:focus-visible {
+    border-color: var(--card-border-hover);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .footer-cols h2 {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .footer-cols ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-cols a {
+    color: var(--text-secondary);
+    font-size: 14.5px;
+    transition: color var(--dur-normal) ease;
+  }
+
+  .footer-cols a:hover,
+  .footer-cols a:focus-visible {
+    color: var(--text-primary);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    width: min(100%, var(--page-max));
+    margin: 0 auto;
+    padding: 20px var(--gutter) 28px;
+    border-top: 1px solid var(--card-border);
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .made {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: var(--text-muted);
+    transition: color var(--dur-normal) ease;
+  }
+
+  .to-top:hover {
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 860px) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .footer-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .to-top {
+      margin-left: 0;
+    }
+  }
+</style>

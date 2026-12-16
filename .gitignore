@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+*:Zone.Identifier
+
+# CV original (cópia publicada em public/)
+/CV - *.pdf

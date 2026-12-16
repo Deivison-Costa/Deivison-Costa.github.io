@@ -1,0 +1,1600 @@
+---
+import { profile } from "../data/profile";
+import Blob, { type BlobShape } from "./Blob.astro";
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+import type { IconName } from "../lib/icons";
+
+interface Agent {
+  id: string;
+  name: string;
+  role: string;
+  shape: BlobShape;
+  color: string;
+  time: string;
+  preview: string;
+  group: "Produção" | "Pesquisa";
+  unread?: number;
+  stack: { slug: string; name: string };
+  ask: string;
+  reply: string;
+  steps: string;
+}
+
+const agents: Agent[] = [
+  {
+    id: "nest",
+    name: "Nest",
+    role: "Backend",
+    shape: "squircle",
+    color: "#61c985",
+    time: "09:12",
+    preview: "Evento orders.created consumido e salvo no Postgres",
+    group: "Produção",
+    unread: 2,
+    stack: { slug: "nestjs", name: "NestJS" },
+    ask: "Processa um pedido de ponta a ponta e me mostra o fluxo.",
+    reply: "Pronto. O pedido passou pela API, virou evento na fila e foi persistido. Nenhuma mensagem ficou presa.",
+    steps: "4 passos · fila: 0 pendentes",
+  },
+  {
+    id: "pixel",
+    name: "Pixel",
+    role: "Frontend",
+    shape: "pebble",
+    color: "#74b9ff",
+    time: "09:26",
+    preview: "Mapa de frota em React publicado",
+    group: "Produção",
+    unread: 1,
+    stack: { slug: "react", name: "React" },
+    ask: "Monta o mapa de veículos com telemetria ao vivo.",
+    reply: "Componente pronto, tipado e coberto por testes. Os marcadores atualizam conforme a telemetria chega.",
+    steps: "3 passos · testes passando",
+  },
+  {
+    id: "ops",
+    name: "Ops",
+    role: "DevOps",
+    shape: "pentagon",
+    color: "#f0a06a",
+    time: "09:31",
+    preview: "Deploy via GitHub Actions concluído",
+    group: "Produção",
+    stack: { slug: "githubactions", name: "Actions" },
+    ask: "Sobe a versão nova para produção.",
+    reply: "Pipeline verde. Imagem publicada e rollout concluído no cluster.",
+    steps: "6 jobs · rollout ok",
+  },
+  {
+    id: "lens",
+    name: "Lens",
+    role: "Visão",
+    shape: "diamond",
+    color: "#d6adf2",
+    time: "10:04",
+    preview: "Modelo facial validado em staging",
+    group: "Pesquisa",
+    unread: 1,
+    stack: { slug: "opencv", name: "OpenCV" },
+    ask: "Como está o Pipe+?",
+    reply: "Modelos integrados ao Django, validados e documentados. Staging aprovado, seguindo para produção.",
+    steps: "4 etapas · Pipe+",
+  },
+  {
+    id: "signal",
+    name: "Signal",
+    role: "IoT",
+    shape: "hexagon",
+    color: "#6bc7d9",
+    time: "10:20",
+    preview: "Telemetria MQTT chegando no InfluxDB",
+    group: "Pesquisa",
+    stack: { slug: "influxdb", name: "InfluxDB" },
+    ask: "Mostra a telemetria da última hora.",
+    reply: "Pontos georreferenciados entrando pela fila MQTT e gravados em séries temporais.",
+    steps: "série temporal · ao vivo",
+  },
+];
+
+const rail: { icon: IconName; label: string; href: string; active?: boolean }[] = [
+  { icon: "user", label: "Sobre", href: "#sobre" },
+  { icon: "message", label: "Conversas", href: "#topo", active: true },
+  { icon: "activity", label: "Stack", href: "#stack" },
+  { icon: "folder", label: "Projetos", href: "#projetos" },
+  { icon: "briefcase", label: "Experiência", href: "#experiencia" },
+  { icon: "mail", label: "Contato", href: "#contato" },
+  { icon: "more", label: "Perguntas", href: "#faq" },
+];
+
+const groups = ["Produção", "Pesquisa"] as const;
+
+const pipeline = [
+  { step: "Recebe POST /orders", service: "NestJS", slug: "nestjs" },
+  { step: "Publica orders.created", service: "RabbitMQ", slug: "rabbitmq" },
+  { step: "Persiste o pedido", service: "PostgreSQL", slug: "postgresql" },
+  { step: "Notifica o dispositivo", service: "MQTT", slug: "mqtt" },
+];
+
+const deployLog = [
+  ["lint", "typecheck"],
+  ["vitest", "unitários + integração"],
+  ["playwright", "end-to-end"],
+  ["docker", "build · push"],
+  ["kubectl", "rollout status deploy/api"],
+  ["deploy", "produção atualizada"],
+];
+
+const pipe = ["Coleta e pré-processamento", "Detecção com OpenCV", "Validação e documentação", "Staging → produção na AWS"];
+---
+
+<div class="preview-wrap" data-preview-wrap>
+  <div class="preview" data-preview>
+    <div class="preview-bar">
+      <div class="preview-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="preview-nav" aria-hidden="true">
+        <span><Icon name="chevron-left" size={15} /></span>
+        <span class="dim"><Icon name="chevron-right" size={15} /></span>
+        <span><Icon name="panel" size={15} /></span>
+      </div>
+      <div class="preview-tab" data-hover-icon>
+        <span class="preview-tab-blob" data-thread-blob>
+          {agents.map((a, i) => <Blob shape={a.shape} color={a.color} size={18} class={i === 0 ? "is-on" : ""} />)}
+        </span>
+        <span class="preview-tab-name" data-thread-name>{agents[0].name}</span>
+        <span class="preview-tab-role" data-thread-role>{agents[0].role}</span>
+        <Icon name="plus" size={14} class="preview-tab-plus" />
+      </div>
+      <div class="preview-tools">
+        <span class="preview-model" data-hover-icon>
+          <BrandIcon slug="nodedotjs" size={13} />
+          Node.js 24 · TypeScript
+          <Icon name="chevron-down" size={13} />
+        </span>
+        <span class="preview-tool" data-hover-icon aria-hidden="true"><Icon name="pin2" size={15} /></span>
+        <span class="preview-tool" data-hover-icon aria-hidden="true"><Icon name="panel-right" size={15} /></span>
+      </div>
+    </div>
+
+    <div class="preview-body" data-preview-body>
+      <!-- trilho de ícones -->
+      <nav class="rail" aria-label="Atalhos">
+        <div class="rail-group">
+          {
+            rail.map((item) => (
+              <a class:list={["rail-button", { "is-active": item.active }]} href={item.href} data-tip={item.label} aria-label={item.label}>
+                <Icon name={item.icon} size={18} strokeWidth={1.8} />
+              </a>
+            ))
+          }
+        </div>
+        <div class="rail-group rail-bottom">
+          <a class="rail-button" href="#numeros" data-tip="Anos de experiência" aria-label="Anos de experiência">
+            <Icon name="sparkles" size={18} strokeWidth={1.8} />
+          </a>
+          <span class="rail-badge">{profile.yearsOfExperience}+ anos</span>
+          <a class="rail-button" href={profile.github} target="_blank" rel="noopener" data-tip="GitHub" aria-label="GitHub">
+            <Icon name="github" size={18} strokeWidth={1.8} />
+          </a>
+          <a class="rail-button" href="#stack" data-tip="Configuração" aria-label="Stack">
+            <Icon name="settings" size={18} strokeWidth={1.8} />
+          </a>
+          <a class="rail-logo" href="#topo" aria-label="Início"><Logo size={26} /></a>
+        </div>
+      </nav>
+
+      <!-- lista de "agentes" -->
+      <aside class="list" aria-label="Áreas de atuação">
+        <div class="list-search">
+          <label class="search" data-hover-icon>
+            <Icon name="search" size={14} />
+            <input type="search" placeholder="Buscar" aria-label="Buscar área" data-agent-search />
+            <Icon name="filter" size={14} class="dim" />
+          </label>
+          <span class="list-add" data-hover-icon aria-hidden="true"><Icon name="plus" size={16} /></span>
+        </div>
+        <div class="list-tabs" aria-hidden="true">
+          <span class="is-on">Todas</span>
+          <span>Ativas <b>{agents.length}</b></span>
+        </div>
+        {
+          groups.map((group) => (
+            <div class="list-group">
+              <div class="list-group-head" data-hover-icon>
+                <Icon name="folder" size={14} />
+                <span>{group}</span>
+                <Icon name="chevron-down" size={14} class="dim" />
+              </div>
+              <ul>
+                {agents
+                  .filter((a) => a.group === group)
+                  .map((a) => (
+                    <li>
+                      <button
+                        class:list={["agent", { "is-on": a.id === "nest" }]}
+                        type="button"
+                        data-agent={a.id}
+                        data-blob-host
+                        aria-pressed={a.id === "nest" ? "true" : "false"}
+                      >
+                        <span class="agent-avatar">
+                          <Blob shape={a.shape} color={a.color} size={34} />
+                          {a.unread && <span class="agent-unread">{a.unread}</span>}
+                        </span>
+                        <span class="agent-copy">
+                          <span class="agent-top">
+                            <span class="agent-name">{a.name}</span>
+                            <span class="agent-role">{a.role}</span>
+                            <span class="agent-time">{a.time}</span>
+                          </span>
+                          <span class="agent-preview">{a.preview}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))
+        }
+      </aside>
+
+      <!-- conversa -->
+      <section class="thread-pane" aria-label="Conversa" aria-live="polite">
+        {
+          agents.map((a, index) => (
+            <div class="thread" data-thread={a.id} hidden={index !== 0}>
+              <div class="thread-scroll">
+                <div class="thread-request">{a.ask}</div>
+                <div class="thread-reply">
+                  <div class="thread-meta">
+                    <Blob shape={a.shape} color={a.color} size={22} />
+                    <b>{a.name}</b>
+                    <span class="thread-time">{a.time}</span>
+                    <span class="thread-chip">
+                      <BrandIcon slug={a.stack.slug} size={11} />
+                      {a.stack.name}
+                    </span>
+                  </div>
+                  <p class="thread-steps">
+                    <Icon name="chevron-right" size={12} />
+                    {a.steps}
+                  </p>
+                  <p class="thread-text">{a.reply}</p>
+
+                  {a.id === "nest" && (
+                    <>
+                      <div class="card table-card">
+                        <div class="table-row table-head">
+                          <span>Etapa</span>
+                          <span>Serviço</span>
+                          <span>Status</span>
+                        </div>
+                        {pipeline.map((row, i) => (
+                          <div class="table-row" style={`--i:${i}`}>
+                            <span>{row.step}</span>
+                            <span class="table-service">
+                              <BrandIcon slug={row.slug} size={12} />
+                              {row.service}
+                            </span>
+                            <span class="table-ok">✓</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div class="card diagram-card">
+                        <div class="card-head">
+                          <span>Fluxo</span>
+                          <span class="card-tabs">
+                            <span class="is-on">Preview</span>
+                            <span>Código</span>
+                            <span data-hover-icon>
+                              <Icon name="copy" size={12} /> Copiar
+                            </span>
+                          </span>
+                        </div>
+                        <svg class="diagram" viewBox="0 0 560 150" role="img" aria-label="API envia evento para fila, worker consome e grava no banco">
+                          <g class="d-edges">
+                            <path d="M138 75H196" />
+                            <path d="M318 75H366" />
+                            <path d="M470 75H500" />
+                          </g>
+                          <g class="d-flow">
+                            <path d="M138 75H196" />
+                            <path d="M318 75H366" />
+                            <path d="M470 75H500" />
+                          </g>
+                          <g class="d-box">
+                            <rect x="18" y="49" width="120" height="52" />
+                            <text x="78" y="72">API</text>
+                            <text class="d-sub" x="78" y="89">NestJS</text>
+                          </g>
+                          <g class="d-box d-queue">
+                            <rect x="198" y="49" width="120" height="52" rx="26" />
+                            <text x="258" y="72">orders.created</text>
+                            <text class="d-sub" x="258" y="89">RabbitMQ</text>
+                          </g>
+                          <g class="d-box">
+                            <rect x="368" y="49" width="102" height="52" />
+                            <text x="419" y="72">Worker</text>
+                            <text class="d-sub" x="419" y="89">consumer</text>
+                          </g>
+                          <g class="d-box d-db">
+                            <circle cx="526" cy="75" r="26" />
+                            <text x="526" y="79">PG</text>
+                          </g>
+                        </svg>
+                      </div>
+                    </>
+                  )}
+
+                  {a.id === "pixel" && (
+                    <div class="card code-card">
+                      <div class="card-head">
+                        <span>
+                          <BrandIcon slug="react" size={12} /> FleetMap.tsx
+                        </span>
+                        <span class="card-tabs">
+                          <span data-hover-icon>
+                            <Icon name="copy" size={12} /> Copiar
+                          </span>
+                        </span>
+                      </div>
+                      <pre><code><span class="k">export function</span> <span class="f">FleetMap</span>({"{"} vehicles {"}"}: <span class="t">Props</span>) {"{"}
+  <span class="k">const</span> live = <span class="f">useTelemetry</span>(vehicles);
+  <span class="k">return</span> (
+    &lt;<span class="t">Map</span> <span class="a">center</span>={"{"}RIBEIRAO_PRETO{"}"}&gt;
+      {"{"}live.<span class="f">map</span>((v) =&gt; (
+        &lt;<span class="t">Marker</span> <span class="a">key</span>={"{"}v.id{"}"} {"{"}...v{"}"} /&gt;
+      )){"}"}
+    &lt;/<span class="t">Map</span>&gt;
+  );
+{"}"}</code></pre>
+                      <div class="code-foot">
+                        <span class="ok">✓</span> vitest · FleetMap renderiza marcadores
+                      </div>
+                    </div>
+                  )}
+
+                  {a.id === "ops" && (
+                    <div class="card log-card">
+                      <div class="card-head">
+                        <span>
+                          <BrandIcon slug="githubactions" size={12} /> deploy.yml · main
+                        </span>
+                        <span class="log-status">
+                          <i /> concluído
+                        </span>
+                      </div>
+                      <ol class="log">
+                        {deployLog.map(([job, detail], i) => (
+                          <li style={`--i:${i}`}>
+                            <span class="log-check">✓</span>
+                            <b>{job}</b>
+                            <span>{detail}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {a.id === "lens" && (
+                    <div class="card lens-card">
+                      <svg class="face-scan" viewBox="0 0 120 120" aria-hidden="true">
+                        <rect class="fs-bg" x="0" y="0" width="120" height="120" rx="14" />
+                        <g class="fs-face">
+                          <ellipse cx="60" cy="58" rx="26" ry="32" />
+                          <circle cx="50" cy="52" r="2.6" />
+                          <circle cx="70" cy="52" r="2.6" />
+                          <path d="M51 72q9 7 18 0" />
+                          <path d="M60 56v8" />
+                        </g>
+                        <g class="fs-points">
+                          <circle cx="50" cy="52" r="1.4" />
+                          <circle cx="70" cy="52" r="1.4" />
+                          <circle cx="60" cy="64" r="1.4" />
+                          <circle cx="51" cy="72" r="1.4" />
+                          <circle cx="69" cy="72" r="1.4" />
+                        </g>
+                        <path class="fs-box" d="M30 30h10M30 30v10M90 30H80M90 30v10M30 92h10M30 92V82M90 92H80M90 92V82" />
+                        <rect class="fs-line" x="30" y="30" width="60" height="2" />
+                      </svg>
+                      <ol class="checklist">
+                        {pipe.map((item, i) => (
+                          <li style={`--i:${i}`}>
+                            <span class="check">✓</span>
+                            {item}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {a.id === "signal" && (
+                    <div class="card chart-card">
+                      <div class="card-head">
+                        <span>
+                          <BrandIcon slug="influxdb" size={12} /> velocidade média · km/h
+                        </span>
+                        <span class="log-status">
+                          <i /> ao vivo
+                        </span>
+                      </div>
+                      <svg class="chart" viewBox="0 0 520 140" preserveAspectRatio="none" aria-hidden="true">
+                        <g class="chart-grid">
+                          <path d="M0 35H520M0 70H520M0 105H520" />
+                        </g>
+                        <path class="chart-area" d="M0 110 C40 100 60 70 100 76 S160 40 200 52 S260 96 300 84 S360 30 400 38 S470 64 520 46 V140 H0Z" />
+                        <path class="chart-line" pathLength="1" d="M0 110 C40 100 60 70 100 76 S160 40 200 52 S260 96 300 84 S360 30 400 38 S470 64 520 46" />
+                        <circle class="chart-dot" cx="520" cy="46" r="4" />
+                      </svg>
+                      <div class="chart-path">
+                        <span><BrandIcon slug="mqtt" size={11} />MQTT</span>
+                        <Icon name="arrow-right" size={11} />
+                        <span><BrandIcon slug="rabbitmq" size={11} />RabbitMQ</span>
+                        <Icon name="arrow-right" size={11} />
+                        <span><BrandIcon slug="influxdb" size={11} />InfluxDB</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {index === 0 && (
+                    <a class="file" href={profile.cv} download>
+                      <span class="file-icon"><Icon name="file" size={16} /></span>
+                      <span class="file-copy">
+                        <b>cv-deivison-oliveira-costa.pdf</b>
+                        <small>129 KB</small>
+                      </span>
+                      <span class="file-action"><Icon name="download" size={15} /></span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))
+        }
+
+        <form class="composer" data-composer>
+          <span class="composer-plus" data-hover-icon aria-hidden="true"><Icon name="plus" size={16} /></span>
+          <input type="text" name="message" placeholder={`Mensagem para ${profile.shortName}…`} aria-label="Escreva uma mensagem (abre seu e-mail)" autocomplete="off" />
+          <span class="composer-tool" data-hover-icon aria-hidden="true"><Icon name="audio" size={15} /></span>
+          <span class="composer-tool" data-hover-icon aria-hidden="true"><Icon name="mic" size={15} /></span>
+          <button class="composer-send" type="submit" aria-label="Enviar por e-mail"><Icon name="arrow-up" size={15} strokeWidth={2.4} /></button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .preview-wrap {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(64px, 8vw, 104px);
+  }
+
+  .preview {
+    --p-border: rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--p-border);
+    border-radius: 14px;
+    background: var(--bg-sidebar);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 40px 120px -30px rgba(0, 0, 0, 0.9);
+    transition:
+      border-color 900ms ease,
+      box-shadow 900ms ease;
+  }
+
+  .preview-wrap[data-lit] .preview {
+    border-color: rgba(214, 173, 242, 0.22);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 -2px 30px -6px rgba(164, 108, 245, 0.45),
+      0 40px 120px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  .preview-body {
+    height: clamp(520px, 52vw, 640px);
+    display: grid;
+    grid-template-columns: 56px 284px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    opacity: 0;
+    filter: blur(8px);
+    transition:
+      opacity 900ms var(--stagger-ease),
+      filter 900ms var(--stagger-ease);
+  }
+
+  .preview-wrap[data-lit] .preview-body {
+    opacity: 1;
+    filter: none;
+  }
+
+  /* barra de título */
+  .preview-bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--p-border);
+    color: var(--text-muted);
+  }
+
+  .preview-dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .preview-dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #fe5f57;
+  }
+  .preview-dots i:nth-child(2) {
+    background: #febc2e;
+  }
+  .preview-dots i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .preview-nav {
+    display: flex;
+    gap: 10px;
+  }
+
+  .dim,
+  :global(.dim) {
+    opacity: 0.45;
+  }
+
+  .preview-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 18px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .preview-tab-blob {
+    display: grid;
+  }
+
+  .preview-tab-blob :global(.blob) {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 220ms ease,
+      transform 320ms var(--spring);
+  }
+
+  .preview-tab-blob :global(.blob.is-on) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .preview-tab-role {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+
+  .preview-tab :global(.preview-tab-plus) {
+    margin-left: 6px;
+    color: var(--text-muted);
+  }
+
+  .preview-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+  }
+
+  .preview-model {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* trilho */
+  .rail {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-right: 1px solid var(--p-border);
+  }
+
+  .rail-group {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+
+  .rail-button {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: var(--text-muted);
+    transition:
+      color var(--dur-normal) ease,
+      background-color var(--dur-normal) ease;
+  }
+
+  .rail-button:hover,
+  .rail-button:focus-visible {
+    outline: 0;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+  }
+
+  .rail-button.is-active {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+  }
+
+  .rail-button::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 5;
+    left: calc(100% + 10px);
+    top: 50%;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: #2a2a2a;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-4px, -50%);
+    transition:
+      opacity 140ms ease,
+      transform 200ms var(--ease-out);
+  }
+
+  .rail-button:hover::after,
+  .rail-button:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition-delay: 220ms;
+  }
+
+  .rail-badge {
+    margin: -6px 0 4px;
+    padding: 2px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--lilac);
+    color: var(--text-on-light);
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .rail-logo {
+    margin-top: 8px;
+  }
+
+  /* lista */
+  .list {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 10px;
+    overflow: hidden;
+    border-right: 1px solid var(--p-border);
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .list-search {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .search input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .list-add {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+  }
+
+  .list-tabs {
+    display: flex;
+    gap: 14px;
+    padding: 2px 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .list-tabs .is-on {
+    color: var(--text-primary);
+  }
+
+  .list-tabs b {
+    margin-left: 3px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    font-weight: 600;
+  }
+
+  .list-group {
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .list-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 8px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .list-group-head :global(svg:last-child) {
+    margin-left: auto;
+  }
+
+  .list-group-head :global(svg:first-child) {
+    color: var(--blue);
+  }
+
+  .list ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agent {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--dur-normal) ease;
+  }
+
+  .agent:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .agent.is-on {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .agent:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 2px var(--accent-strong);
+  }
+
+  .agent-avatar {
+    position: relative;
+    flex: none;
+  }
+
+  .agent-unread {
+    position: absolute;
+    right: -3px;
+    bottom: -2px;
+    min-width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    padding: 0 4px;
+    border: 2px solid var(--bg-sidebar);
+    border-radius: var(--radius-pill);
+    background: var(--violet);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .agent.is-on .agent-unread {
+    display: none;
+  }
+
+  .agent-copy {
+    min-width: 0;
+    flex: 1;
+    display: grid;
+    gap: 3px;
+  }
+
+  .agent-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .agent-name {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .agent-role {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .agent-time {
+    margin-left: auto;
+    color: var(--text-dim);
+    font-size: 10.5px;
+  }
+
+  .agent-preview {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* conversa */
+  .thread-pane {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0 18px 14px;
+  }
+
+  .thread {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent, #000 48px);
+  }
+
+  .thread[hidden] {
+    display: none;
+  }
+
+  .thread-scroll {
+    display: grid;
+    gap: 14px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 0 18px;
+    animation: thread-in 520ms var(--stagger-ease);
+  }
+
+  @keyframes thread-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(4px);
+    }
+  }
+
+  .thread-request {
+    justify-self: end;
+    max-width: 80%;
+    padding: 9px 14px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--bg-surface-raised);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .thread-reply {
+    display: grid;
+    gap: 10px;
+  }
+
+  .thread-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .thread-time {
+    color: var(--text-dim);
+    font-size: 11.5px;
+  }
+
+  .thread-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  .thread-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .thread-text {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .card {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    background: var(--bg-surface);
+    font-size: 12.5px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    font-size: 11.5px;
+  }
+
+  .card-head > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+  }
+
+  .card-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .card-tabs > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-tabs .is-on {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 60px;
+    align-items: center;
+    padding: 9px 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    animation: row-in 500ms var(--stagger-ease) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+
+  .table-head {
+    border-top: 0;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    animation: none;
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+
+  .table-service {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .table-ok {
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .diagram {
+    width: 100%;
+    height: 116px;
+    padding: 6px;
+  }
+
+  .d-box rect,
+  .d-box circle {
+    fill: var(--bg-canvas);
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 1;
+  }
+
+  .d-queue rect {
+    stroke: rgba(240, 160, 106, 0.6);
+  }
+
+  .d-db circle {
+    stroke: rgba(116, 185, 255, 0.6);
+  }
+
+  .d-box text {
+    fill: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+
+  .d-box .d-sub {
+    fill: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 400;
+  }
+
+  .d-edges path {
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-width: 1.2;
+    marker-end: none;
+  }
+
+  .d-flow path {
+    stroke: var(--lilac);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 4 14;
+    animation: flow 900ms linear infinite;
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+
+  pre {
+    margin: 0;
+    padding: 12px 14px;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .k {
+    color: #ff7ab2;
+  }
+  .f {
+    color: #74b9ff;
+  }
+  .t {
+    color: var(--lilac);
+  }
+  .a {
+    color: var(--amber);
+  }
+
+  .code-foot {
+    padding: 8px 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .ok,
+  .log-check,
+  .check {
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .log-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--success);
+  }
+
+  .log-status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 0 rgba(49, 207, 118, 0.6);
+    animation: ping 1.6s ease-out infinite;
+  }
+
+  @keyframes ping {
+    to {
+      box-shadow: 0 0 0 8px rgba(49, 207, 118, 0);
+    }
+  }
+
+  .log {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 10px 14px 12px;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .log li {
+    display: grid;
+    grid-template-columns: 16px 90px 1fr;
+    align-items: center;
+    padding: 4px 0;
+    color: var(--text-muted);
+    animation: row-in 420ms var(--stagger-ease) both;
+    animation-delay: calc(var(--i) * 160ms + 150ms);
+  }
+
+  .log li b {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .lens-card {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+  }
+
+  .face-scan {
+    width: 100%;
+    height: auto;
+  }
+
+  .fs-bg {
+    fill: #161616;
+    stroke: rgba(255, 255, 255, 0.08);
+  }
+
+  .fs-face {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .fs-face circle {
+    fill: rgba(255, 255, 255, 0.35);
+    stroke: none;
+  }
+
+  .fs-points circle {
+    fill: var(--lilac);
+    animation: blink-dot 1.8s ease-in-out infinite;
+  }
+
+  .fs-points circle:nth-child(2n) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes blink-dot {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  .fs-box {
+    fill: none;
+    stroke: var(--lilac);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .fs-line {
+    fill: var(--lilac);
+    opacity: 0.7;
+    filter: drop-shadow(0 0 4px var(--lilac));
+    animation: scan 2.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes scan {
+    to {
+      transform: translateY(60px);
+    }
+  }
+
+  .checklist {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-secondary);
+  }
+
+  .checklist li {
+    display: flex;
+    gap: 8px;
+    animation: row-in 420ms var(--stagger-ease) both;
+    animation-delay: calc(var(--i) * 120ms + 150ms);
+  }
+
+  .chart {
+    width: 100%;
+    height: 130px;
+    padding: 12px 0 0;
+  }
+
+  .chart-grid path {
+    stroke: rgba(255, 255, 255, 0.06);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .chart-area {
+    fill: rgba(107, 199, 217, 0.12);
+  }
+
+  .chart-line {
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.6s var(--stagger-ease) 200ms forwards;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .chart-dot {
+    fill: var(--teal);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse-dot 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    50% {
+      transform: scale(1.6);
+      opacity: 0.6;
+    }
+  }
+
+  .chart-path {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+
+  .chart-path span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-secondary);
+  }
+
+  .file {
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    background: var(--bg-surface);
+    transition: border-color var(--dur-normal) ease;
+  }
+
+  .file:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .file-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: rgba(116, 185, 255, 0.14);
+    color: var(--blue);
+  }
+
+  .file-copy {
+    display: grid;
+    gap: 2px;
+    font-size: 12.5px;
+  }
+
+  .file-copy small {
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+
+  .file-action {
+    margin-left: 18px;
+    color: var(--text-muted);
+  }
+
+  /* composer */
+  .composer {
+    max-width: 760px;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto;
+    padding: 0 8px 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    background: var(--bg-surface);
+  }
+
+  .composer:focus-within {
+    border-color: rgba(214, 173, 242, 0.4);
+  }
+
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13.5px;
+  }
+
+  .composer input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .composer-plus,
+  .composer-tool {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+  }
+
+  .composer-send {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-light);
+    color: var(--text-on-light);
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .composer-send:active {
+    transform: scale(0.92);
+  }
+
+  @media (max-width: 1100px) {
+    .preview-body {
+      grid-template-columns: 56px 250px minmax(0, 1fr);
+    }
+    .preview-model {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .preview-body {
+      grid-template-columns: 56px minmax(0, 1fr);
+    }
+    .list {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .preview-body {
+      grid-template-columns: minmax(0, 1fr);
+      height: 560px;
+    }
+    .rail,
+    .preview-nav,
+    .preview-tools {
+      display: none;
+    }
+    .preview-tab {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .thread-pane {
+      padding: 0 12px 12px;
+    }
+    .lens-card {
+      grid-template-columns: 90px 1fr;
+    }
+    .table-row {
+      grid-template-columns: 1.4fr 1fr 28px;
+      padding: 9px 10px;
+    }
+    .composer-tool {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { profile } from "../data/profile";
+
+  const wrap = document.querySelector<HTMLElement>("[data-preview-wrap]");
+  if (wrap) {
+    const buttons = Array.from(wrap.querySelectorAll<HTMLButtonElement>("[data-agent]"));
+    const threads = Array.from(wrap.querySelectorAll<HTMLElement>("[data-thread]"));
+    const tabBlobs = Array.from(wrap.querySelectorAll<SVGElement>("[data-thread-blob] .blob"));
+    const tabName = wrap.querySelector<HTMLElement>("[data-thread-name]");
+    const tabRole = wrap.querySelector<HTMLElement>("[data-thread-role]");
+    const order = buttons.map((b) => b.dataset.agent!);
+    let current = order[0];
+    let userTouched = false;
+
+    const show = (id: string) => {
+      if (id === current && !threads.find((t) => t.dataset.thread === id)?.hidden) return;
+      current = id;
+      buttons.forEach((b) => {
+        const on = b.dataset.agent === id;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+        if (on) {
+          tabName && (tabName.textContent = b.querySelector(".agent-name")?.textContent ?? "");
+          tabRole && (tabRole.textContent = b.querySelector(".agent-role")?.textContent ?? "");
+        }
+      });
+      threads.forEach((t) => (t.hidden = t.dataset.thread !== id));
+      tabBlobs.forEach((blob, i) => blob.classList.toggle("is-on", order[i] === id));
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        userTouched = true;
+        show(b.dataset.agent!);
+      }),
+    );
+
+    // busca filtra a lista
+    const search = wrap.querySelector<HTMLInputElement>("[data-agent-search]");
+    search?.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      buttons.forEach((b) => {
+        const text = b.textContent?.toLowerCase() ?? "";
+        (b.parentElement as HTMLElement).hidden = Boolean(q) && !text.includes(q);
+      });
+    });
+
+    // troca automática enquanto ninguém interage
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hovering = false;
+    wrap.addEventListener("pointerenter", () => (hovering = true));
+    wrap.addEventListener("pointerleave", () => (hovering = false));
+    if (!reduced) {
+      window.setInterval(() => {
+        if (userTouched || hovering || document.hidden || !wrap.hasAttribute("data-lit")) return;
+        const rect = wrap.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        show(next);
+      }, 6500);
+    }
+
+    // composer: abre o e-mail com a mensagem
+    const form = wrap.querySelector<HTMLFormElement>("[data-composer]");
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = form.elements.namedItem("message") as HTMLInputElement;
+      const body = input.value.trim();
+      const subject = "Contato pelo portfólio";
+      window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    // quando o feixe acende a janela, os ícones do trilho "acordam" em cascata
+    const playRail = () => {
+      const icons = Array.from(wrap.querySelectorAll<SVGElement>(".rail .aicon"));
+      icons.forEach((icon, i) => {
+        window.setTimeout(() => {
+          icon.setAttribute("data-play", "");
+          window.setTimeout(() => icon.removeAttribute("data-play"), 900);
+        }, 250 + i * 110);
+      });
+    };
+    if (wrap.hasAttribute("data-lit")) playRail();
+    else wrap.addEventListener("preview:lit", playRail, { once: true });
+  }
+</script>

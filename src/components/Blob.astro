@@ -1,0 +1,123 @@
+---
+/**
+ * Bonequinho "blob": corpo com volume (gradiente + brilho), olhos que seguem o
+ * cursor, piscam sozinhos e ficam felizes (^ ^) com bochechas no hover.
+ * Os olhos são controlados por src/scripts/blobs.ts via --ex / --ey.
+ */
+export type BlobShape = "squircle" | "pebble" | "diamond" | "pentagon" | "hexagon" | "cloud" | "capsule" | "triangle";
+
+interface Props {
+  shape?: BlobShape;
+  color?: string;
+  size?: number;
+  class?: string;
+  label?: string;
+  /** "idle" | "sleepy" | "wide" */
+  mood?: "idle" | "sleepy" | "wide";
+}
+
+const { shape = "squircle", color = "#d6adf2", size = 40, class: className, label, mood = "idle" } = Astro.props;
+
+function mix(hex: string, target: number, amount: number): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (target - v) * amount));
+  return `#${ch.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+const top = mix(color, 255, 0.28);
+const bottom = mix(color, 0, 0.22);
+const rim = mix(color, 0, 0.42);
+const id = `b${Math.random().toString(36).slice(2, 8)}`;
+
+/* polígonos arredondados com stroke-linejoin round (cantos macios) */
+const polys: Partial<Record<BlobShape, string>> = {
+  diamond: "24,7 41,24 24,41 7,24",
+  pentagon: "24,8 40,19.5 34,38 14,38 8,19.5",
+  hexagon: "24,8.5 38,16.5 38,32 24,40 10,32 10,16.5",
+  triangle: "24,9 41,38 7,38",
+};
+const paths: Partial<Record<BlobShape, string>> = {
+  squircle: "M24 6.5c12.6 0 17.5 4.9 17.5 17.5S36.6 41.5 24 41.5 6.5 36.6 6.5 24 11.4 6.5 24 6.5z",
+  pebble: "M25 7.5c10.8.3 16.8 7.2 16.3 17.2-.5 10-7.9 16.4-18 16.1C13.2 40.5 6.7 33.6 7.2 23.8 7.7 14 14.2 7.2 25 7.5z",
+  capsule: "M15 9.5h18a8.5 8.5 0 0 1 8.5 8.5v12a8.5 8.5 0 0 1-8.5 8.5H15A8.5 8.5 0 0 1 6.5 30V18A8.5 8.5 0 0 1 15 9.5z",
+  cloud:
+    "M14.5 39C9.3 39 6 35.6 6 31c0-4 2.6-7 6.3-7.6C12.8 16.6 17.6 11 24.3 11c5.6 0 10 3.8 11.4 9 3.9.5 6.8 3.8 6.8 8.2 0 5.9-4 10.8-10 10.8z",
+};
+
+const poly = polys[shape];
+const d = paths[shape];
+const eyeY = shape === "triangle" ? 28 : shape === "cloud" ? 27 : 24.5;
+const eyeGap = shape === "triangle" ? 5 : 6.2;
+---
+
+<svg
+  class:list={["blob", className]}
+  data-blob
+  data-mood={mood}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 48 48"
+  width={size}
+  height={size}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  style={`--blob:${color}`}
+>
+  <defs>
+    <linearGradient id={`${id}-fill`} gradientUnits="userSpaceOnUse" x1="14" y1="6" x2="34" y2="43">
+      <stop offset="0" stop-color={top}></stop>
+      <stop offset="0.55" stop-color={color}></stop>
+      <stop offset="1" stop-color={bottom}></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-shine`} gradientUnits="userSpaceOnUse" cx="17" cy="13" r="15">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.6"></stop>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.14"></stop>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id={`${id}-shade`} gradientUnits="userSpaceOnUse" cx="30" cy="44" r="22">
+      <stop offset="0" stop-color={rim} stop-opacity="0.55"></stop>
+      <stop offset="1" stop-color={rim} stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+
+  <g class="blob-body">
+    {
+      poly ? (
+        <>
+          <polygon points={poly} fill={`url(#${id}-fill)`} stroke={`url(#${id}-fill)`} stroke-width="9" stroke-linejoin="round" />
+          <polygon points={poly} fill={`url(#${id}-shade)`} stroke={`url(#${id}-shade)`} stroke-width="9" stroke-linejoin="round" />
+          <polygon points={poly} fill={`url(#${id}-shine)`} stroke={`url(#${id}-shine)`} stroke-width="9" stroke-linejoin="round" />
+        </>
+      ) : (
+        <>
+          <path d={d} fill={`url(#${id}-fill)`} />
+          <path d={d} fill={`url(#${id}-shade)`} />
+          <path d={d} fill={`url(#${id}-shine)`} />
+        </>
+      )
+    }
+
+    <g class="blob-cheeks">
+      <ellipse cx={24 - eyeGap - 3.6} cy={eyeY + 5.2} rx="2.6" ry="1.5"></ellipse>
+      <ellipse cx={24 + eyeGap + 3.6} cy={eyeY + 5.2} rx="2.6" ry="1.5"></ellipse>
+    </g>
+
+    <g class="blob-face">
+      <g class="blob-eyes">
+        <g class="blob-eye">
+          <ellipse cx={24 - eyeGap} cy={eyeY} rx="2.7" ry="3.7"></ellipse>
+          <circle class="blob-glint" cx={24 - eyeGap + 0.9} cy={eyeY - 1.4} r="0.95"></circle>
+        </g>
+        <g class="blob-eye">
+          <ellipse cx={24 + eyeGap} cy={eyeY} rx="2.7" ry="3.7"></ellipse>
+          <circle class="blob-glint" cx={24 + eyeGap + 0.9} cy={eyeY - 1.4} r="0.95"></circle>
+        </g>
+      </g>
+      <g class="blob-happy">
+        <path d={`M${24 - eyeGap - 2.8} ${eyeY + 1.2}q2.8-3.6 5.6 0`}></path>
+        <path d={`M${24 + eyeGap - 2.8} ${eyeY + 1.2}q2.8-3.6 5.6 0`}></path>
+      </g>
+      <path class="blob-mouth" d={`M${24 - 2.4} ${eyeY + 5.4}q2.4 2.4 4.8 0`}></path>
+    </g>
+  </g>
+</svg>

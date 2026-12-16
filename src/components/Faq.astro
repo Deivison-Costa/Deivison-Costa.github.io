@@ -1,0 +1,118 @@
+---
+import { faq, profile } from "../data/profile";
+import Icon from "./Icon.astro";
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="section-inner">
+    <div class="faq-layout">
+      <div class="faq-heading">
+        <div class="section-heading" data-reveal>
+          <h2 id="faq-title">Perguntas</h2>
+          <p>Respostas curtas sobre stack, setores, infraestrutura e formato de trabalho.</p>
+        </div>
+        <div class="faq-contact" data-reveal>
+          <a class="link-arrow" href={`mailto:${profile.email}`}>Pergunte outra coisa <Icon name="arrow-right" size={16} /></a>
+        </div>
+      </div>
+      <div class="faq-list" data-reveal>
+        {
+          faq.map((item) => (
+            <details class="faq-item" name="faq">
+              <summary>
+                {item.q}
+                <Icon name="chevron-down" size={16} class="chev" />
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .faq-heading {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+
+  .faq-contact {
+    margin-top: 28px;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--card-border);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--accent-strong);
+    border-radius: 6px;
+  }
+
+  summary :global(.chev) {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .faq-item[open] summary :global(.chev) {
+    transform: rotate(180deg);
+  }
+
+  .faq-item p {
+    max-width: 60ch;
+    margin: -4px 0 22px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+    animation: answer-in 360ms var(--stagger-ease);
+  }
+
+  @keyframes answer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+      filter: blur(3px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .faq-layout {
+      grid-template-columns: 1fr;
+    }
+    .faq-heading {
+      position: static;
+    }
+  }
+</style>

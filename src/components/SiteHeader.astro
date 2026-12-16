@@ -1,0 +1,386 @@
+---
+import { nav, profile } from "../data/profile";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+---
+
+<header class="site-header" data-header>
+  <div class="header-brand">
+    <a class="brand" href="#topo" aria-label={`${profile.displayName}, início`}>
+      <Logo size={28} />
+      <span>{profile.displayName}</span>
+    </a>
+    <a class="header-github" href={profile.github} target="_blank" rel="noopener">
+      <Icon name="github" size={15} />
+      <span>{profile.githubHandle}</span>
+    </a>
+  </div>
+
+  <nav class="site-nav" aria-label="Seções">
+    <ul class="site-nav-track" data-nav-track>
+      {
+        nav.map((item) => (
+          <li>
+            <a class="site-nav-link" href={item.href} data-nav-link>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="header-actions">
+    <a class="btn btn-sm btn-primary" href={profile.cv} download>
+      <Icon name="download" size={14} />
+      <span>Currículo</span>
+    </a>
+    <a class="btn btn-sm btn-outline btn-icon-end header-contact" href="#contato" data-beam-source>
+      <Icon name="arrow-right" size={14} />
+      <span>Contato</span>
+    </a>
+    <button class="btn btn-sm btn-glass header-menu" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+      <Icon name="menu" size={16} />
+      <span class="visually-hidden">Abrir menu</span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+    <ul>
+      {
+        nav.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <a href={item.href} data-menu-link>
+              {item.label}
+              <Icon name="arrow-right" size={16} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mobile-menu-actions">
+      <a class="btn btn-md btn-primary" href={profile.cv} download><Icon name="download" size={15} />Baixar currículo</a>
+      <a class="btn btn-md btn-glass" href={profile.github} target="_blank" rel="noopener"><Icon name="github" size={15} />GitHub</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    --ease: var(--ease-drawer);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: min(100%, var(--page-max));
+    min-height: var(--header-h);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    margin: 0 auto;
+    padding: 18px var(--gutter);
+  }
+
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(22, 22, 22, 0.8);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      inset 420ms var(--ease),
+      border-radius 420ms var(--ease),
+      opacity 240ms ease;
+  }
+
+  .site-header[data-stuck]::before {
+    inset-block: 10px;
+    inset-inline: max(6px, calc(var(--gutter) - 18px)) max(6px, calc(var(--gutter) - 8px));
+    border-radius: var(--radius-pill);
+    opacity: 1;
+  }
+
+  .header-brand {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-self: start;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .brand:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--accent-strong);
+  }
+
+  .header-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    transition: color var(--dur-normal) ease;
+  }
+
+  .header-github:hover {
+    color: var(--text-primary);
+  }
+
+  /* trilho da navegação com "pílula" que segue o hover */
+  .site-nav-track {
+    --x: 0px;
+    --w: 0px;
+    position: relative;
+    display: flex;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.025);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .site-nav-track::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: var(--w);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(var(--x));
+    opacity: 0;
+    transition:
+      transform 360ms var(--ease),
+      width 360ms var(--ease),
+      opacity 200ms ease;
+  }
+
+  .site-nav-track[data-hovering]::before {
+    opacity: 1;
+  }
+
+  .site-nav-link {
+    position: relative;
+    display: block;
+    padding: 9px 16px;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--dur-normal) ease;
+  }
+
+  .site-nav-link:hover,
+  .site-nav-link[aria-current="true"] {
+    color: var(--text-primary);
+  }
+
+  .site-nav-link:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--accent-strong);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: end;
+  }
+
+  .header-contact {
+    position: relative;
+  }
+
+  .header-contact::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 10px 1px rgba(164, 108, 245, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  :global(.header-contact[data-beam-struck])::after {
+    opacity: 1;
+  }
+
+  .header-menu {
+    display: none;
+    width: 38px;
+    padding: 0;
+  }
+
+  .mobile-menu {
+    position: absolute;
+    top: calc(100% - 6px);
+    left: 10px;
+    right: 10px;
+    display: grid;
+    gap: 18px;
+    padding: 12px;
+    border-radius: 24px;
+    background: rgba(26, 26, 26, 0.96);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 30px 60px -20px rgb(0 0 0 / 70%);
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-menu li {
+    animation: hero-in 420ms var(--stagger-ease) both;
+    animation-delay: calc(var(--i) * 35ms);
+  }
+
+  .mobile-menu li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 12px;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .mobile-menu li a:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .mobile-menu-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 1080px) {
+    .header-github {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .site-header {
+      grid-template-columns: 1fr auto;
+    }
+    .site-nav {
+      display: none;
+    }
+    .header-menu {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .header-actions > .btn-primary {
+      display: none;
+    }
+    .brand span {
+      font-size: 15px;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  if (header) {
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      header.toggleAttribute("data-stuck", window.scrollY > 8);
+    };
+    sync();
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(sync);
+        }
+      },
+      { passive: true },
+    );
+
+    // pílula do hover na navegação
+    const track = header.querySelector<HTMLElement>("[data-nav-track]");
+    const links = Array.from(header.querySelectorAll<HTMLAnchorElement>("[data-nav-link]"));
+    if (track) {
+      for (const link of links) {
+        link.addEventListener("pointerenter", () => {
+          const t = track.getBoundingClientRect();
+          const r = link.getBoundingClientRect();
+          track.style.setProperty("--x", `${r.left - t.left}px`);
+          track.style.setProperty("--w", `${r.width}px`);
+          track.setAttribute("data-hovering", "");
+        });
+      }
+      track.addEventListener("pointerleave", () => track.removeAttribute("data-hovering"));
+    }
+
+    // seção ativa
+    const sections = links
+      .map((link) => document.querySelector<HTMLElement>(link.getAttribute("href") ?? ""))
+      .filter((el): el is HTMLElement => Boolean(el));
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = `#${entry.target.id}`;
+          for (const link of links) link.setAttribute("aria-current", String(link.getAttribute("href") === id));
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    for (const section of sections) spy.observe(section);
+
+    // menu mobile
+    const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const menu = header.querySelector<HTMLElement>("[data-mobile-menu]");
+    const setOpen = (open: boolean) => {
+      if (!toggle || !menu) return;
+      toggle.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+    };
+    toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    menu?.querySelectorAll("[data-menu-link]").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+  }
+</script>

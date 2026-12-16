@@ -1,0 +1,170 @@
+---
+import { experiences, profile } from "../data/profile";
+import Icon from "./Icon.astro";
+
+const companies = new Set(experiences.map((e) => e.company.split(" – ")[0].split(" (")[0])).size;
+const facts = [
+  `${experiences.length} cargos em ${companies} organizações`,
+  "GCP, AWS e OCI em produção",
+  "Remoto, híbrido e presencial",
+];
+---
+
+<section class="section numbers" id="numeros" aria-labelledby="numbers-title">
+  <div class="section-inner numbers-inner">
+    <p class="numbers-eyebrow" data-reveal>Anos construindo software em produção</p>
+    <div class="numbers-stage" data-lens-stage data-reveal>
+      <h2 id="numbers-title" class="amount" data-amount={`${profile.yearsOfExperience}+`}>
+        <span class="visually-hidden">Mais de </span>{profile.yearsOfExperience}+<span class="visually-hidden"> anos de experiência</span>
+      </h2>
+      <canvas class="lens-canvas" data-lens aria-hidden="true"></canvas>
+    </div>
+    <ul class="numbers-facts" data-reveal>
+      {
+        facts.map((f) => (
+          <li>
+            <Icon name="check" size={15} />
+            {f}
+          </li>
+        ))
+      }
+    </ul>
+    <div class="numbers-actions" data-reveal>
+      <a class="btn btn-sm btn-primary" href={profile.cv} download><Icon name="download" size={14} />Baixar currículo</a>
+      <a class="btn btn-sm btn-outline btn-icon-end" href="#experiencia"><Icon name="arrow-right" size={14} />Ver trajetória</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .numbers-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .numbers-eyebrow {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .numbers-stage {
+    position: relative;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    margin-top: 8px;
+    padding: 30px 0;
+    touch-action: pan-y;
+  }
+
+  .amount {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    font-size: clamp(8rem, 30vw, 22rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    color: transparent;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(150, 196, 255, 0) 36%,
+        rgba(150, 196, 255, 0.26) 44%,
+        var(--sheen-cool) 47.5%,
+        var(--sheen-light) 50%,
+        var(--sheen-warm) 52.5%,
+        rgba(255, 184, 132, 0.28) 56%,
+        rgba(255, 184, 132, 0) 64%
+      ),
+      linear-gradient(180deg, var(--metal-high) 0%, var(--metal-core) 16%, var(--metal-core) 84%, var(--metal-low) 100%);
+    background-repeat: no-repeat;
+    background-size:
+      100% 200%,
+      100% 100%;
+    background-position:
+      0 50%,
+      0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.28)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+    animation: sheen 6s ease-in-out infinite alternate;
+  }
+
+  .amount::before {
+    content: attr(data-amount);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: rgba(180, 200, 255, 0.22);
+    filter: blur(clamp(24px, 4vw, 56px));
+  }
+
+  @keyframes sheen {
+    from {
+      background-position:
+        0 90%,
+        0 0;
+    }
+    to {
+      background-position:
+        0 10%,
+        0 0;
+    }
+  }
+
+  .lens-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+
+  .numbers-stage[data-glass] .lens-canvas {
+    opacity: 1;
+  }
+
+  .numbers-stage[data-glass] .amount {
+    background-image: none;
+    filter: none;
+    animation: none;
+  }
+
+  .numbers-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 28px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  .numbers-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .numbers-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+  }
+</style>
+
+<script>
+  import { initLens } from "../scripts/lens";
+  initLens();
+</script>

@@ -1,0 +1,321 @@
+---
+import { highlights, profile } from "../data/profile";
+import Icon from "./Icon.astro";
+import type { IconName } from "../lib/icons";
+
+const iconFor: Record<string, IconName> = { scan: "scan", dna: "dna", route: "route", signal: "radio" };
+const total = String(highlights.length).padStart(2, "0");
+---
+
+<section class="section projects" id="projetos" aria-labelledby="projects-title" data-projects>
+  <div class="section-inner">
+    <div class="projects-layout">
+      <aside class="projects-aside">
+        <div class="section-heading" data-reveal>
+          <h2 id="projects-title">Projetos<br />em destaque</h2>
+          <p class="statement">Software que roda onde importa.</p>
+          <p class="description">Laboratórios, frotas, sensores e reconhecimento facial: problemas reais, em produção.</p>
+        </div>
+        <div class="projects-actions" data-reveal>
+          <a class="btn btn-md btn-primary" href={`mailto:${profile.email}`}><Icon name="message" size={15} />Fale comigo</a>
+          <a class="btn btn-md btn-outline btn-icon-end" href="#experiencia"><Icon name="arrow-right" size={15} />Trajetória completa</a>
+        </div>
+        <ol class="progress" aria-hidden="true">
+          {
+            highlights.map((h, i) => (
+              <li class="progress-item" data-color={h.color} data-progress={i} data-active={i === 0 ? "" : undefined}>
+                <span class="progress-number">{String(i + 1).padStart(2, "0")}</span>
+                {h.tag}
+              </li>
+            ))
+          }
+        </ol>
+      </aside>
+
+      <ol class="cards">
+        {
+          highlights.map((h, i) => (
+            <li class="card" data-color={h.color} data-card={i} style={`--card:${i}`}>
+              <div class="card-top">
+                <span class="card-tag">{h.tag}</span>
+                <span class="card-number">
+                  {String(i + 1).padStart(2, "0")} / {total}
+                </span>
+              </div>
+              <Icon name={iconFor[h.icon]} size={200} strokeWidth={0.75} class="card-icon" />
+              <div class="card-copy">
+                <p class="card-company">{h.company}</p>
+                <h3 class="card-title">{h.title}</h3>
+                <p class="card-description">{h.description}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .projects {
+    --top: calc(var(--header-h) + 20px);
+    --step: 64px;
+  }
+
+  [data-color="lilac"] {
+    --c: var(--lilac);
+  }
+  [data-color="green"] {
+    --c: var(--green);
+  }
+  [data-color="amber"] {
+    --c: var(--amber);
+  }
+  [data-color="blue"] {
+    --c: var(--blue);
+  }
+
+  .projects-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .projects-aside {
+    position: sticky;
+    top: var(--top);
+    align-self: start;
+  }
+
+  .statement {
+    margin-top: 20px !important;
+    color: var(--text-primary) !important;
+    font-size: clamp(19px, 1.8vw, 22px) !important;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .description {
+    max-width: 36ch;
+    margin-top: 10px !important;
+  }
+
+  .projects-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .progress {
+    display: grid;
+    margin: 48px 0 0;
+    padding: 0;
+    border-left: 1px solid var(--card-border);
+    list-style: none;
+  }
+
+  .progress-item {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0 10px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color var(--dur-normal) ease;
+  }
+
+  .progress-item::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -1px;
+    width: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--c);
+    scale: 1 0;
+    transition: scale var(--dur-normal) var(--ease-out);
+  }
+
+  .progress-item[data-active] {
+    color: var(--text-primary);
+  }
+
+  .progress-item[data-active]::before {
+    scale: 1 1;
+  }
+
+  .progress-number {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .cards {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    position: sticky;
+    top: calc(var(--top) + var(--card) * var(--step));
+    isolation: isolate;
+    min-height: 380px;
+    display: grid;
+    grid-template-rows: var(--step) 1fr auto;
+    overflow: hidden;
+    padding: 0 clamp(26px, 3vw, 40px) clamp(26px, 3vw, 40px);
+    border: 1px solid var(--paper-border);
+    border-radius: var(--radius-card);
+    background: var(--c);
+    box-shadow: 0 -20px 40px -28px rgb(0 0 0 / 70%);
+    color: var(--text-on-light);
+    transform-origin: top center;
+    scale: calc(1 - var(--covered, 0) * 0.05);
+    filter: brightness(calc(1 - var(--covered, 0) * 0.22));
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(20, 20, 20, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20, 20, 20, 0.07) 1px, transparent 1px);
+    background-position: -1px -1px;
+    background-size: 28px 28px;
+    mask-image: radial-gradient(120% 100% at 85% 25%, #000 15%, rgba(0, 0, 0, 0.35) 100%);
+    pointer-events: none;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-tag {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border: 1px solid rgba(20, 20, 20, 0.16);
+    border-radius: var(--radius-pill);
+    background: rgba(20, 20, 20, 0.08);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .card-number {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.6;
+  }
+
+  .card :global(.card-icon) {
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--step) + 4px);
+    right: clamp(26px, 3vw, 40px);
+    width: clamp(130px, 15vw, 200px);
+    height: clamp(130px, 15vw, 200px);
+    opacity: 0.85;
+  }
+
+  .card-copy {
+    grid-row: 3;
+  }
+
+  .card-company {
+    margin: 0 0 10px;
+    color: var(--paper-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .card-title {
+    max-width: 12ch;
+    margin: 0;
+    font-size: clamp(34px, 4vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .card-description {
+    max-width: 40ch;
+    margin: 16px 0 0;
+    color: var(--paper-muted);
+    font-size: 16px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 900px) {
+    .projects-layout {
+      grid-template-columns: 1fr;
+    }
+    .projects-aside {
+      position: static;
+    }
+    .progress {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      scale: none;
+      filter: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-projects]");
+  if (root) {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-progress]"));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let active = 0;
+      cards.forEach((card, i) => {
+        const r = card.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.55) active = i;
+        const next = cards[i + 1];
+        if (!next) {
+          card.style.setProperty("--covered", "0");
+          return;
+        }
+        const n = next.getBoundingClientRect();
+        const overlap = 1 - Math.min(1, Math.max(0, (n.top - r.top - 64) / r.height));
+        card.style.setProperty("--covered", overlap.toFixed(3));
+      });
+      items.forEach((item, i) => item.toggleAttribute("data-active", i === active));
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

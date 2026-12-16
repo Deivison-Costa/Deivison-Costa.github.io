@@ -1,0 +1,474 @@
+---
+import { profile } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
+import HeroPreview from "./HeroPreview.astro";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+
+const sectors = [
+  { icon: "dna", label: "Genômica" },
+  { icon: "radio", label: "IoT" },
+  { icon: "route", label: "Rastreamento" },
+  null,
+  { icon: "card", label: "Pagamentos" },
+  { icon: "bag", label: "E-commerce" },
+] as const;
+
+---
+
+<section class="hero" id="topo" aria-labelledby="hero-title">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-beam" aria-hidden="true" data-beam>
+    <canvas class="hero-beam-canvas"></canvas>
+  </div>
+
+  <div class="hero-copy" data-hero-copy>
+    <p class="availability hero-line" style="--line:0">
+      <span class="availability-new">{profile.yearsOfExperience}+ anos</span>
+      <span class="availability-copy">em produção em</span>
+      {
+        sectors.map((sector, i) =>
+          sector === null ? (
+            <span class="availability-divider" aria-hidden="true" />
+          ) : (
+            <>
+              {i > 0 && sectors[i - 1] !== null && (
+                <span class:list={["availability-sep", { "availability-extra": i > 3 }]} aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <span class:list={["availability-item", { "availability-extra": i > 3 }]} data-hover-icon>
+                <Icon name={sector.icon} size={12} />
+                {sector.label}
+              </span>
+            </>
+          ),
+        )
+      }
+    </p>
+
+    <h1 id="hero-title" class="hero-title hero-line" style="--line:1">
+      <span>Olá, eu sou</span>
+      <span class="hero-title-brand">
+        <Logo class="hero-logo" size="0.82em" />
+        {profile.shortName}
+      </span>
+    </h1>
+
+    <p class="hero-description hero-line" style="--line:2">
+      {profile.role}. Construo backends principalmente em
+      <span class="tech-inline"><BrandIcon slug="typescript" size={18} class="tech-inline-logo" />TypeScript</span> (Node.js, NestJS) e
+      <span class="tech-inline"><BrandIcon slug="openjdk" size={18} class="tech-inline-logo" />Java</span> (Spring), e interfaces em
+      <span class="tech-inline"><BrandIcon slug="react" size={18} class="tech-inline-logo" />React</span> e
+      <span class="tech-inline"><BrandIcon slug="angular" size={18} class="tech-inline-logo" />Angular</span>&nbsp;— de laboratórios de
+      genômica a plataformas de rastreamento veicular.
+    </p>
+
+    <div class="hero-actions hero-line" style="--line:3">
+      <div class="split" data-split>
+        <div class="split-buttons">
+          <a class="split-primary" href={profile.cv} download>
+            <Icon name="download" size={16} />
+            Baixar currículo
+          </a>
+          <button class="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções de contato" data-split-trigger>
+            <Icon name="chevron-down" size={16} />
+          </button>
+        </div>
+        <div class="split-menu" role="menu" data-split-menu hidden>
+          <a class="split-item" role="menuitem" href={profile.cv} download>
+            <Icon name="file" size={16} />
+            <span>Currículo em PDF</span>
+            <small>PT-BR · 129 KB</small>
+          </a>
+          <a class="split-item" role="menuitem" href={profile.cv} target="_blank" rel="noopener">
+            <Icon name="eye" size={16} />
+            <span>Abrir no navegador</span>
+            <small>PDF</small>
+          </a>
+          <div class="split-separator" role="separator"></div>
+          <p class="split-label">Perfis</p>
+          <a class="split-item" role="menuitem" href={profile.linkedin} target="_blank" rel="noopener">
+            <Icon name="linkedin" size={16} />
+            <span>LinkedIn</span>
+            <small>{profile.linkedinHandle}</small>
+          </a>
+          <a class="split-item" role="menuitem" href={profile.github} target="_blank" rel="noopener">
+            <Icon name="github" size={16} />
+            <span>GitHub</span>
+            <small>{profile.githubHandle}</small>
+          </a>
+        </div>
+      </div>
+      <a class="btn btn-lg btn-glass" href={`mailto:${profile.email}`}>
+        <Icon name="message" size={16} />
+        Fale comigo
+      </a>
+    </div>
+  </div>
+
+  <HeroPreview />
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, var(--page-max));
+    margin: 0 auto;
+    padding: clamp(60px, 8vw, 112px) var(--gutter) 72px;
+  }
+
+  .hero-grid {
+    position: absolute;
+    z-index: 0;
+    inset: calc(var(--header-h) * -1) auto 0 50%;
+    width: 100vw;
+    pointer-events: none;
+    background-image:
+      linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px),
+      linear-gradient(var(--hero-grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(80% 62% at 50% 34%, #000 40%, transparent 100%);
+    transform: translateX(-50%);
+  }
+
+  .hero-beam {
+    position: absolute;
+    z-index: 0;
+    top: calc(var(--header-h) * -1);
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .hero-beam-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* pílula de vidro acima do título */
+  .availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    margin: 0 0 28px;
+    padding: 4px 12px 4px 4px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-pill);
+    /* vidro "sólido": o fundo aqui é liso, então dispensa backdrop-filter */
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025)),
+      rgba(26, 26, 26, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .availability-new {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 9px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-light);
+    color: var(--text-on-light);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .availability-copy {
+    color: var(--text-muted);
+  }
+
+  .availability-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-primary);
+  }
+
+  .availability-sep {
+    color: var(--text-dim);
+  }
+
+  .availability-divider {
+    width: 1px;
+    height: 12px;
+    margin-inline: 2px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .hero-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.08em 0.24em;
+    margin: 0;
+    font-size: var(--text-hero);
+    font-weight: 500;
+    letter-spacing: -0.065em;
+    line-height: 0.96;
+  }
+
+  .hero-title-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.16em;
+  }
+
+  .hero-title :global(.hero-logo) {
+    transform: translateY(0.04em);
+  }
+
+  .hero-description {
+    max-width: 780px;
+    margin: 30px 0 0;
+    color: var(--text-secondary);
+    font-size: clamp(17px, 2vw, 20px);
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  .tech-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+    color: var(--text-primary);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: -0.04em;
+  }
+
+  .tech-inline :global(.tech-inline-logo) {
+    width: 0.84em;
+    height: 0.84em;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  /* botão dividido + menu */
+  .split {
+    position: relative;
+    z-index: 3;
+  }
+
+  .split-buttons {
+    display: inline-flex;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-light);
+    color: var(--text-on-light);
+    box-shadow: 0 10px 40px -16px rgba(214, 173, 242, 0.5);
+  }
+
+  .split-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 20px 0 24px;
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color var(--dur-normal) ease;
+  }
+
+  .split-trigger {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    border: 0;
+    border-left: 1px solid rgba(20, 20, 20, 0.14);
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color var(--dur-normal) ease;
+  }
+
+  .split-primary:hover,
+  .split-trigger:hover,
+  .split-trigger[aria-expanded="true"] {
+    background: rgba(20, 20, 20, 0.06);
+  }
+
+  .split-trigger :global(svg) {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .split-trigger[aria-expanded="true"] :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .split-primary:focus-visible,
+  .split-trigger:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .split-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 300px;
+    display: grid;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(30, 30, 30, 0.92);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 24px 60px -18px rgb(0 0 0 / 75%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    text-align: start;
+    transform-origin: top left;
+    animation: menu-in 220ms var(--ease-out);
+  }
+
+  .split-menu[hidden] {
+    display: none;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+      filter: blur(2px);
+    }
+  }
+
+  .split-item {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .split-item:hover,
+  .split-item:focus-visible {
+    outline: 0;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+  }
+
+  .split-item small {
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+
+  .split-separator {
+    height: 1px;
+    margin: 4px 8px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .split-label {
+    margin: 6px 12px 2px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 760px) {
+    /* no celular o feixe passa atrás do texto: um halo escuro mantém a leitura */
+    .hero-description {
+      text-shadow:
+        0 0 10px var(--bg-canvas),
+        0 0 22px var(--bg-canvas);
+    }
+    .availability-copy,
+    .availability-divider,
+    .availability-extra {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .availability {
+      font-size: 10.5px;
+    }
+    .split-menu {
+      left: 50%;
+      min-width: min(300px, calc(100vw - 40px));
+      transform: translateX(-50%);
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { initBeam } from "../scripts/beam";
+
+  const split = document.querySelector<HTMLElement>("[data-split]");
+  const trigger = split?.querySelector<HTMLButtonElement>("[data-split-trigger]");
+  const menu = split?.querySelector<HTMLElement>("[data-split-menu]");
+  if (split && trigger && menu) {
+    const setOpen = (open: boolean) => {
+      trigger.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      if (open) menu.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true });
+    };
+    trigger.addEventListener("click", () => setOpen(menu.hidden !== false));
+    document.addEventListener("click", (event) => {
+      if (!split.contains(event.target as Node)) setOpen(false);
+    });
+    split.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.focus();
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const items = Array.from(menu.querySelectorAll<HTMLElement>("[role=menuitem]"));
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const next = items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length];
+        next?.focus();
+        event.preventDefault();
+      }
+    });
+  }
+
+  initBeam();
+</script>

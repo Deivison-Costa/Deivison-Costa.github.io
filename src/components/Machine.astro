@@ -1,0 +1,927 @@
+---
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+
+const keys = [
+  { id: "node", label: "Node.js", slug: "nodedotjs", tone: "orange", hotkey: "1" },
+  { id: "react", label: "React", slug: "react", tone: "cream", hotkey: "2" },
+  { id: "java", label: "Java", slug: "openjdk", tone: "lilac", hotkey: "3" },
+];
+const ports = ["Postgres", "RabbitMQ", "InfluxDB"];
+---
+
+<div class="machine-wrap" data-machine>
+  <div class="machine">
+    <div class="m-top">
+      <div class="m-col">
+        <div class="panel cream wordmark">
+          <span class="screw tl"></span><span class="screw br"></span>
+          <div class="wordmark-line">
+            <Logo size={58} class="wordmark-logo" />
+            <span class="wordmark-name">Deivison</span>
+          </div>
+          <p>Do banco de dados ao pixel.</p>
+        </div>
+
+        <div class="panel tray">
+          {
+            keys.map((k) => (
+              <button class:list={["key", `key-${k.tone}`]} type="button" data-key={k.id} aria-pressed={k.id === "node" ? "true" : "false"} aria-keyshortcuts={k.hotkey}>
+                <span class="key-led" />
+                <span class="key-cap">
+                  <BrandIcon slug={k.slug} size={28} tone="current" class="key-logo" />
+                  <span class="key-label">{k.label}</span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="panel screen-panel">
+        <div class="screen">
+          <canvas class="led" data-led aria-label="Tela de LED com uma carinha que acompanha o cursor" role="img"></canvas>
+          <span class="screen-glass" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="panel orange knob-panel">
+        <div class="panel-head">
+          <span>Carga ao vivo</span>
+          <span class="led-dot" data-load-led></span>
+        </div>
+        <canvas class="grill" data-grill aria-hidden="true"></canvas>
+        <div class="knob-zone">
+          <svg class="knob-scale" viewBox="0 0 120 120" aria-hidden="true">
+            {
+              Array.from({ length: 19 }, (_, i) => {
+                const a = ((-135 + i * 15) * Math.PI) / 180;
+                const r1 = i % 3 === 0 ? 50 : 53;
+                return <line x1={60 + Math.sin(a) * r1} y1={60 - Math.cos(a) * r1} x2={60 + Math.sin(a) * 57} y2={60 - Math.cos(a) * 57} />;
+              })
+            }
+            <text x="22" y="112">−</text>
+            <text x="94" y="112">+</text>
+          </svg>
+          <div class="knob" role="slider" tabindex="0" aria-label="Carga" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" data-knob>
+            <span class="knob-mark"></span>
+          </div>
+        </div>
+        <p class="knob-readout"><b data-load>1.2k</b> req/s</p>
+      </div>
+    </div>
+
+    <div class="m-bottom">
+      <div class="panel lilac tasks-panel">
+        <div class="panel-head">
+          <span>Fila de jobs</span>
+          <span class="barcode" aria-hidden="true"></span>
+        </div>
+        <div class="printer">
+          <span class="printer-slot"></span>
+          <div class="receipt" data-receipt>
+            <ul data-tasks></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel cream cables-panel">
+        <div class="panel-head">
+          <span>Integrações</span>
+          <span class="lamps"><i></i><i></i><i></i></span>
+        </div>
+        <svg class="cables" viewBox="0 0 240 132" data-cables aria-hidden="true">
+          <defs>
+            <linearGradient id="cable-orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a5c" /><stop offset="1" stop-color="#e0621e" /></linearGradient>
+            <linearGradient id="cable-lilac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a2f0" /><stop offset="1" stop-color="#8f63d6" /></linearGradient>
+            <linearGradient id="cable-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5a5e" /><stop offset="1" stop-color="#26262a" /></linearGradient>
+            <radialGradient id="port-metal" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#f4f4f4" /><stop offset="0.6" stop-color="#a9a9ad" /><stop offset="1" stop-color="#6e6e73" /></radialGradient>
+          </defs>
+          {[44, 120, 196].map((x) => <circle class="port" cx={x} cy="20" r="11" />)}
+          {[44, 120, 196].map((x) => <circle class="port" cx={x} cy="104" r="11" />)}
+          <g data-cable-paths>
+            <path class="cable-shadow" />
+            <path class="cable-shadow" />
+            <path class="cable-shadow" />
+            <path class="cable" stroke="url(#cable-dark)" />
+            <path class="cable" stroke="url(#cable-orange)" />
+            <path class="cable" stroke="url(#cable-lilac)" />
+          </g>
+          {[44, 120, 196].map((x) => <circle class="plug" cx={x} cy="20" r="6.5" />)}
+          {[44, 120, 196].map((x) => <circle class="plug" cx={x} cy="104" r="6.5" />)}
+        </svg>
+        <div class="port-labels">{ports.map((p) => <span>{p}</span>)}</div>
+      </div>
+
+      <div class="panel dark clock-panel">
+        <div class="panel-head">
+          <span>Ribeirão Preto</span>
+          <button class="toggle" type="button" aria-pressed="true" aria-label="Animações ligadas" data-motion-toggle><span></span></button>
+        </div>
+        <div class="flip" data-clock aria-live="off">
+          <span class="flip-digit" data-d="0">0</span>
+          <span class="flip-digit" data-d="1">0</span>
+          <span class="flip-colon">:</span>
+          <span class="flip-digit" data-d="2">0</span>
+          <span class="flip-digit" data-d="3">0</span>
+        </div>
+        <div class="clock-foot">
+          <span>Horário de Brasília</span>
+          <span>agora</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="machine-caption">
+    <p data-caption><b>Deivison</b> publica um evento com Node.js e NestJS.</p>
+    <div class="caption-actions">
+      <span class="hint">Teclas <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span>
+      <button class="round" type="button" aria-label="Pausar animações" data-motion-button>
+        <Icon name="pause" size={14} class="ic-pause" />
+        <Icon name="play" size={14} class="ic-play" />
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .machine-wrap {
+    max-width: 960px;
+    margin: clamp(40px, 5vw, 64px) auto 0;
+  }
+
+  .machine {
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 26px;
+    background: linear-gradient(180deg, #1c1c1e, #111113);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 40px 100px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  .m-top {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 0.62fr;
+    gap: 8px;
+  }
+
+  .m-col {
+    display: grid;
+    gap: 8px;
+  }
+
+  .m-bottom {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr 0.92fr;
+    gap: 8px;
+  }
+
+  .panel {
+    position: relative;
+    min-width: 0;
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+      0 2px 0 rgba(0, 0, 0, 0.45),
+      0 10px 24px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .cream {
+    background: linear-gradient(180deg, #f1ede5, #dcd5c8);
+    color: #1d1b18;
+  }
+
+  .orange {
+    background: linear-gradient(180deg, #ff8a3d, #ee6a1c);
+    color: #2a1204;
+  }
+
+  .lilac {
+    background: linear-gradient(180deg, #d9b6f4, #b98ae6);
+    color: #1f1029;
+  }
+
+  .dark {
+    background: linear-gradient(180deg, #2a2a2d, #1b1b1d);
+    color: #f2f2f2;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 2px 0 rgba(0, 0, 0, 0.5),
+      0 10px 24px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .screw {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, #9a958c 60%, #6d6860);
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+  }
+  .screw::after {
+    content: "";
+    position: absolute;
+    left: 1.5px;
+    right: 1.5px;
+    top: 3.5px;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.45);
+    transform: rotate(35deg);
+  }
+  .tl {
+    top: 10px;
+    left: 10px;
+  }
+  .br {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  /* wordmark */
+  .wordmark {
+    padding: 22px 26px 18px;
+  }
+
+  .wordmark-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .wordmark :global(.wordmark-logo) {
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+  }
+
+  .wordmark-name {
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .wordmark p {
+    margin: 10px 0 0;
+    color: #3b3833;
+    font-size: clamp(14px, 1.6vw, 18px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  /* teclas */
+  .tray {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 12px;
+    background: linear-gradient(180deg, #2b2a28, #1d1c1a);
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.7),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .key {
+    --cap-top: #f6f2ea;
+    --cap-bottom: #d9d2c4;
+    --cap-side: #a79f90;
+    --cap-ink: #1d1b18;
+    --led: #f6c453;
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--cap-side);
+    box-shadow: 0 6px 0 var(--cap-side), 0 10px 14px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    transform: translateY(-4px);
+    transition:
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out);
+  }
+
+  .key-orange {
+    --cap-top: #ff9a5c;
+    --cap-bottom: #f0702a;
+    --cap-side: #b84a12;
+    --cap-ink: #2a1204;
+  }
+
+  .key-lilac {
+    --cap-top: #dcbcf6;
+    --cap-bottom: #b88ae4;
+    --cap-side: #7d55ad;
+    --cap-ink: #1f1029;
+  }
+
+  .key-cap {
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--cap-top), var(--cap-bottom));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -6px 10px rgba(0, 0, 0, 0.08);
+    color: var(--cap-ink);
+    text-align: start;
+  }
+
+  .key-label {
+    font-size: clamp(14px, 1.6vw, 18px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .key-led {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+    width: 18px;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    transition: all 200ms ease;
+  }
+
+  .key:hover {
+    transform: translateY(-3px);
+  }
+
+  .key[aria-pressed="true"],
+  .key:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--cap-side), 0 3px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .key[aria-pressed="true"] .key-led {
+    background: #fff4c2;
+    box-shadow:
+      0 0 8px 2px rgba(255, 214, 102, 0.85),
+      inset 0 0 2px #fff;
+  }
+
+  .key:focus-visible {
+    outline: 2px solid var(--lilac);
+    outline-offset: 3px;
+  }
+
+  /* tela de LED */
+  .screen-panel {
+    display: grid;
+    padding: 10px;
+    background: linear-gradient(180deg, #3a3a3e, #1f1f22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 2px 0 rgba(0, 0, 0, 0.5),
+      0 10px 24px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .screen {
+    position: relative;
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(120% 90% at 50% 40%, #151318, #070708);
+    box-shadow:
+      inset 0 0 0 2px #0a0a0b,
+      inset 0 0 30px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+
+  .led {
+    position: absolute;
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+  }
+
+  .screen-glass {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), transparent 38%);
+    pointer-events: none;
+  }
+
+  /* botão giratório */
+  .knob-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .led-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffe9a8;
+    box-shadow:
+      0 0 6px 2px rgba(255, 233, 168, 0.8),
+      inset 0 0 2px #fff;
+  }
+
+  .grill {
+    width: 100%;
+    height: 86px;
+  }
+
+  .knob-zone {
+    position: relative;
+    width: 100%;
+    max-width: 128px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+  }
+
+  .knob-scale {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .knob-scale line {
+    stroke: rgba(42, 18, 4, 0.7);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  .knob-scale text {
+    fill: rgba(42, 18, 4, 0.8);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .knob {
+    --angle: 13deg;
+    position: absolute;
+    inset: 17%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.35) 59%, transparent 62%),
+      repeating-conic-gradient(from 0deg, #2a2a2c 0deg 4deg, #1c1c1e 4deg 8deg),
+      #222;
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.15),
+      0 6px 10px rgba(0, 0, 0, 0.5),
+      0 2px 0 rgba(0, 0, 0, 0.4);
+    cursor: grab;
+    touch-action: none;
+    transform: rotate(var(--angle));
+  }
+
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, #4a4a4e, #1b1b1d 70%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .knob-mark {
+    position: absolute;
+    left: calc(50% - 2px);
+    top: 9%;
+    width: 4px;
+    height: 22%;
+    border-radius: 2px;
+    background: #f4f0e8;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+  }
+
+  .knob:active {
+    cursor: grabbing;
+  }
+
+  .knob:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .knob-readout {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .knob-readout b {
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+
+  /* fila de jobs */
+  .tasks-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .barcode {
+    width: 52px;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, rgba(31, 16, 41, 0.6) 0 2px, transparent 2px 4px, rgba(31, 16, 41, 0.6) 4px 5px, transparent 5px 7px);
+  }
+
+  .printer {
+    position: relative;
+    flex: 1;
+    min-height: 130px;
+  }
+
+  .printer-slot {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #120a18, #2a1a35);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8);
+  }
+
+  .receipt {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 6px;
+    padding: 12px 12px 18px;
+    background: #fbf8f1;
+    color: #1d1b18;
+    box-shadow: 0 6px 12px rgba(31, 16, 41, 0.3);
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
+    transform: translateY(var(--print, 0%));
+    clip-path: inset(0 -20px 0 -20px);
+  }
+
+  .receipt :global(ul) {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 6px 0 0;
+    list-style: none;
+    border-top: 1px dashed rgba(29, 27, 24, 0.25);
+  }
+
+  .receipt :global(li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed rgba(29, 27, 24, 0.18);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .receipt :global(.box) {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1.6px solid #2e7d4f;
+    border-radius: 4px;
+    color: #2e7d4f;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .receipt :global(.box::after) {
+    content: "✓";
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 160ms ease,
+      transform 260ms var(--spring);
+  }
+
+  .receipt :global(li[data-done] .box::after) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* cabos */
+  .cables-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .lamps {
+    display: inline-flex;
+    gap: 5px;
+  }
+
+  .lamps i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a3a3a;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .lamps i:first-child {
+    background: #ff8a3d;
+    box-shadow: 0 0 6px rgba(255, 138, 61, 0.8);
+  }
+
+  .cables {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .port {
+    fill: #2b2a28;
+    stroke: url(#port-metal);
+    stroke-width: 3;
+  }
+
+  .plug {
+    fill: url(#port-metal);
+    stroke: rgba(0, 0, 0, 0.35);
+    stroke-width: 1;
+  }
+
+  .cable {
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .cable-shadow {
+    fill: none;
+    stroke: rgba(0, 0, 0, 0.22);
+    stroke-width: 11;
+    stroke-linecap: round;
+    transform: translate(1px, 4px);
+    filter: blur(2px);
+  }
+
+  .port-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* relógio flip */
+  .clock-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 11px;
+    background: #3a3a3d;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    transition: background-color 200ms ease;
+  }
+
+  .toggle[aria-pressed="true"] {
+    background: #ff8a3d;
+  }
+
+  .toggle span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #fff, #ddd);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    transition: transform 260ms var(--spring);
+  }
+
+  .toggle[aria-pressed="true"] span {
+    transform: translateX(16px);
+  }
+
+  .flip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: #111113;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+  }
+
+  .flip-digit {
+    position: relative;
+    width: clamp(30px, 3.6vw, 42px);
+    height: clamp(46px, 5.4vw, 62px);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #333336 0 49.5%, #1d1d20 50.5% 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 2px 0 rgba(0, 0, 0, 0.6);
+    color: #f4f0e8;
+    font-family: var(--font-sans);
+    font-size: clamp(30px, 3.8vw, 44px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+  }
+
+  .flip-digit::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .flip-digit[data-flip] {
+    animation: flip 420ms var(--ease-out);
+  }
+
+  @keyframes flip {
+    0% {
+      transform: perspective(200px) rotateX(0);
+    }
+    45% {
+      transform: perspective(200px) rotateX(-88deg);
+      filter: brightness(0.6);
+    }
+    55% {
+      transform: perspective(200px) rotateX(88deg);
+      filter: brightness(0.6);
+    }
+    100% {
+      transform: perspective(200px) rotateX(0);
+    }
+  }
+
+  .flip-colon {
+    color: #ff8a3d;
+    font-size: 26px;
+    font-weight: 700;
+    animation: colon 2s steps(1, end) infinite;
+  }
+
+  @keyframes colon {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .clock-foot {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(242, 242, 242, 0.75);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .clock-foot span:last-child {
+    color: rgba(242, 242, 242, 0.5);
+  }
+
+  /* legenda */
+  .machine-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 0 4px;
+  }
+
+  .machine-caption p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+  }
+
+  .machine-caption b {
+    color: var(--text-primary);
+  }
+
+  .caption-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hint {
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .round {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+  }
+
+  .round:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .round :global(.ic-play),
+  .machine-wrap[data-paused] .round :global(.ic-pause) {
+    display: none;
+  }
+
+  .machine-wrap[data-paused] .round :global(.ic-play) {
+    display: block;
+  }
+
+  .machine-wrap[data-paused] :is(.flip-colon, .led-dot) {
+    animation-play-state: paused;
+  }
+
+  @media (max-width: 820px) {
+    .m-top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .m-col {
+      grid-column: 1 / -1;
+    }
+    .m-bottom {
+      grid-template-columns: 1fr 1fr;
+    }
+    .clock-panel {
+      grid-column: 1 / -1;
+    }
+    .hint {
+      display: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .m-top,
+    .m-bottom {
+      grid-template-columns: 1fr;
+    }
+    .key-cap {
+      min-height: 84px;
+      padding: 12px 10px 10px;
+    }
+  }
+</style>
+
+<script>
+  import { initMachine } from "../scripts/machine";
+  initMachine();
+</script>

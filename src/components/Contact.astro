@@ -1,0 +1,394 @@
+---
+import { profile } from "../data/profile";
+import Blob from "./Blob.astro";
+import Icon from "./Icon.astro";
+
+const cvKb = 129; // tamanho aproximado do PDF em /public
+---
+
+<section class="section contact" id="contato" aria-labelledby="contact-title">
+  <div class="section-inner">
+    <div class="section-heading" data-reveal>
+      <p class="eyebrow">Contato</p>
+      <h2 id="contact-title">Vamos conversar.</h2>
+      <p>Aberto a oportunidades remotas, híbridas ou presenciais. Escolha o canal que preferir: respondo todos.</p>
+    </div>
+
+    <div class="cards">
+      <article class="card card-mail" data-blob-host data-reveal>
+        <div class="card-peek" aria-hidden="true">
+          <Blob shape="squircle" color="#d6adf2" size={64} />
+        </div>
+        <header>
+          <span class="card-icon"><Icon name="mail" size={22} /></span>
+          <span class="mono-tag">Canal preferido</span>
+        </header>
+        <div class="card-body">
+          <h3>E-mail</h3>
+          <p class="card-value">{profile.email}</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-md btn-dark" href={`mailto:${profile.email}`}><Icon name="send" />Escrever e-mail</a>
+          <button class="btn btn-md btn-paper" type="button" data-copy={profile.email}>
+            <Icon name="copy" /><span data-copy-label>Copiar</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card card-cv" data-reveal style="--reveal-i:1">
+        <header>
+          <span class="card-icon"><Icon name="file" size={22} /></span>
+          <span class="mono-tag">PDF · {cvKb} KB</span>
+        </header>
+        <div class="card-body">
+          <h3>Currículo</h3>
+          <p class="card-note">Versão completa com todas as experiências, stack e formação.</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-md btn-dark" href={profile.cv} download><Icon name="download" />Baixar PDF</a>
+          <a class="btn btn-md btn-paper" href={profile.cv} target="_blank" rel="noopener">Abrir <Icon name="arrow-up-right" /></a>
+        </div>
+      </article>
+
+      <a class="card card-link card-linkedin" href={profile.linkedin} target="_blank" rel="noopener" data-reveal style="--reveal-i:2">
+        <header>
+          <span class="card-icon"><Icon name="linkedin" size={22} /></span>
+          <Icon name="arrow-up-right" size={20} class="card-arrow" />
+        </header>
+        <div class="card-body">
+          <h3>LinkedIn</h3>
+          <p class="card-value">{profile.linkedinHandle}</p>
+        </div>
+      </a>
+
+      <a class="card card-link card-github" href={profile.github} target="_blank" rel="noopener" data-reveal style="--reveal-i:3">
+        <header>
+          <span class="card-icon"><Icon name="github" size={22} /></span>
+          <Icon name="arrow-up-right" size={20} class="card-arrow" />
+        </header>
+        <div class="card-body">
+          <h3>GitHub</h3>
+          <p class="card-value">@{profile.githubHandle}</p>
+        </div>
+      </a>
+
+      <a class="card card-link card-whats" href={profile.whatsapp} target="_blank" rel="noopener" data-reveal style="--reveal-i:4">
+        <header>
+          <span class="card-icon"><Icon name="whatsapp" size={22} /></span>
+          <Icon name="arrow-up-right" size={20} class="card-arrow" />
+        </header>
+        <div class="card-body">
+          <h3>WhatsApp</h3>
+          <p class="card-value">{profile.phone}</p>
+        </div>
+      </a>
+
+      <div class="card card-where" data-reveal style="--reveal-i:5">
+        <header>
+          <span class="card-icon"><Icon name="pin" size={22} /></span>
+          <span class="mono-tag">UTC−3</span>
+        </header>
+        <div class="card-body">
+          <h3>{profile.location.replace(", Brasil", "")}</h3>
+          <p class="card-note">
+            Agora são <b data-local-time>--:--</b> aqui.
+          </p>
+        </div>
+        <ul class="modes" aria-label="Formatos de trabalho">
+          <li><Icon name="globe" size={14} />Remoto</li>
+          <li><Icon name="layers" size={14} />Híbrido</li>
+          <li><Icon name="briefcase" size={14} />Presencial</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="contact-foot" data-reveal>
+      <Icon name="globe" size={14} /> Já trabalhei remoto com times de Sacramento (EUA), Viçosa, Bambuí e Ribeirão Preto.
+    </p>
+  </div>
+</section>
+
+<script>
+  const copyButtons = document.querySelectorAll<HTMLButtonElement>("[data-copy]");
+  copyButtons.forEach((btn) => {
+    const label = btn.querySelector<HTMLElement>("[data-copy-label]");
+    let timer = 0;
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copy ?? "";
+      try {
+        await navigator.clipboard.writeText(value);
+        if (label) label.textContent = "Copiado!";
+      } catch {
+        if (label) label.textContent = "Selecione e copie";
+      }
+      btn.setAttribute("data-copied", "");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) label.textContent = "Copiar";
+        btn.removeAttribute("data-copied");
+      }, 1800);
+    });
+  });
+
+  const clock = document.querySelector<HTMLElement>("[data-local-time]");
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+    const tick = () => (clock.textContent = fmt.format(new Date()));
+    tick();
+    window.setInterval(tick, 15_000);
+  }
+</script>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 56px;
+  }
+
+  .card {
+    --paper: var(--surface-light);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-height: 260px;
+    padding: 24px;
+    border: 1px solid var(--paper-border);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    color: var(--text-on-light);
+    isolation: isolate;
+    transition:
+      transform 500ms var(--spring),
+      box-shadow 300ms ease;
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.5), transparent 55%);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  .card-mail {
+    --paper: var(--lilac);
+    grid-column: span 7;
+  }
+
+  .card-cv {
+    --paper: #efd9a6;
+    grid-column: span 5;
+  }
+
+  .card-linkedin {
+    --paper: #bcd9f7;
+    grid-column: span 4;
+  }
+
+  .card-github {
+    --paper: var(--surface-light);
+    grid-column: span 4;
+  }
+
+  .card-whats {
+    --paper: #b7e5c4;
+    grid-column: span 4;
+  }
+
+  .card-where {
+    --paper: #f3c4b2;
+    grid-column: span 12;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .card header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(20, 20, 20, 0.9);
+    color: var(--paper);
+  }
+
+  .card .mono-tag {
+    background: var(--paper-chip);
+    color: var(--text-on-light);
+  }
+
+  .card-body {
+    margin-top: auto;
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .card-value {
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .card-note {
+    max-width: 38ch;
+    margin: 8px 0 0;
+    color: var(--paper-muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .card-note b {
+    color: var(--text-on-light);
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-paper {
+    border: 1px solid var(--paper-border);
+    background: rgba(255, 255, 255, 0.35);
+    color: var(--text-on-light);
+  }
+
+  .btn-paper:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  .btn-paper[data-copied] {
+    background: rgba(20, 20, 20, 0.9);
+    color: var(--paper);
+  }
+
+  .card :global(.card-arrow) {
+    color: var(--text-on-light);
+    transition: transform 400ms var(--spring);
+  }
+
+  .card-link:hover :global(.card-arrow) {
+    transform: translate(3px, -3px);
+  }
+
+  .card-link:focus-visible {
+    outline: 0;
+    box-shadow:
+      0 0 0 2px var(--bg-canvas),
+      0 0 0 4px var(--paper);
+  }
+
+  /* bonequinho espiando por cima do cartão de e-mail */
+  .card-peek {
+    position: absolute;
+    top: -40px;
+    right: 44px;
+    z-index: -2;
+    transition: transform 500ms var(--spring);
+  }
+
+  .card-mail:hover .card-peek {
+    transform: translateY(-10px);
+  }
+
+  .card-where header {
+    gap: 20px;
+  }
+
+  .card-where .card-body {
+    margin: 0 0 0 24px;
+  }
+
+  .card-where .card-body h3 {
+    font-size: clamp(20px, 2vw, 24px);
+  }
+
+  .card-where .card-note {
+    margin-top: 4px;
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .modes li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--paper-chip);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .contact-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 1000px) {
+    .card-mail,
+    .card-cv {
+      grid-column: span 12;
+    }
+    .card-where {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .card-where header {
+      justify-content: space-between;
+    }
+    .card-where .card-body {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .card-linkedin,
+    .card-github,
+    .card-whats {
+      grid-column: span 12;
+      min-height: 180px;
+    }
+  }
+</style>

@@ -1,0 +1,114 @@
+/* Bonequinhos (blobs) — ver src/components/Blob.astro e src/scripts/blobs.ts */
+
+.blob {
+  --ex: 0px;
+  --ey: 0px;
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 28%));
+}
+
+.blob-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.blob-face {
+  transform: translate(var(--ex), var(--ey));
+  transition: transform 260ms var(--ease-out);
+}
+
+.blob-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 90ms ease;
+}
+
+.blob-eye ellipse {
+  fill: #140b1c;
+}
+
+.blob-glint {
+  fill: #fff;
+  opacity: 0.85;
+}
+
+.blob-happy,
+.blob-mouth {
+  fill: none;
+  stroke: #140b1c;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.blob-cheeks ellipse {
+  fill: #ff7aa8;
+  opacity: 0;
+  transform: translate(var(--ex), var(--ey));
+  transition: opacity 200ms ease;
+}
+
+/* piscada (classe colocada pelo script) */
+.blob[data-blink] .blob-eye {
+  transform: scaleY(0.12);
+}
+
+.blob[data-mood="sleepy"] .blob-eye {
+  transform: scaleY(0.45);
+}
+
+.blob[data-mood="wide"] .blob-eye {
+  transform: scale(1.12);
+}
+
+/* feliz no hover (do próprio blob ou do item que o contém) */
+:is(.blob:hover, [data-blob-host]:hover .blob, .blob[data-happy]) .blob-eyes {
+  opacity: 0;
+}
+
+:is(.blob:hover, [data-blob-host]:hover .blob, .blob[data-happy]) :is(.blob-happy, .blob-mouth) {
+  opacity: 1;
+}
+
+:is(.blob:hover, [data-blob-host]:hover .blob, .blob[data-happy]) .blob-cheeks ellipse {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.blob:hover, [data-blob-host]:hover .blob, .blob[data-happy]) .blob-body {
+    animation: blob-squish 620ms var(--ease-out);
+  }
+
+  .blob[data-working] .blob-body {
+    animation: blob-breathe 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes blob-squish {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.1, 0.86);
+  }
+  42% {
+    transform: translateY(-3px) scale(0.93, 1.09);
+  }
+  64% {
+    transform: scale(1.03, 0.97);
+  }
+  82% {
+    transform: scale(0.99, 1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes blob-breathe {
+  50% {
+    transform: scale(1.035, 0.97);
+  }
+}

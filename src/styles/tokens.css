@@ -1,0 +1,114 @@
+/*
+ * Tokens de design — mesma paleta, tipografia e ritmo do openbot.run
+ * (fundo grafite, lilás/âmbar/verde como cores de marca, Inter + mono do sistema).
+ */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* superfícies */
+  --bg-canvas: #1a1a1a;
+  --bg-frame: #0d0d0d;
+  --bg-inset: #101010;
+  --bg-sidebar: #141414;
+  --bg-surface: #212121;
+  --bg-surface-raised: #242424;
+  --bg-control-active: #2a2a2a;
+  --bg-glass: rgba(33, 33, 33, 0.76);
+
+  /* texto */
+  --text-primary: #ffffff;
+  --text-secondary: #dcdcdc;
+  --text-muted: #979797;
+  --text-dim: #6a6a6a;
+  --text-on-light: #141414;
+  --surface-light: #f0f0f0;
+
+  /* bordas */
+  --border: rgba(255, 255, 255, 0.035);
+  --border-strong: rgba(255, 255, 255, 0.045);
+  --hairline: rgba(255, 255, 255, 0.07);
+  --card-border: color-mix(in srgb, #fff 8%, transparent);
+  --card-border-hover: color-mix(in srgb, #fff 16%, transparent);
+
+  /* vidro */
+  --glass-surface: rgba(255, 255, 255, 0.07);
+  --glass-surface-hover: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --glass-shadow: rgba(0, 0, 0, 0.28);
+
+  /* marca */
+  --lilac: #d6adf2;
+  --amber: #e3b866;
+  --green: #61c985;
+  --blue: #74b9ff;
+  --coral: #ee9a7d;
+  --mint: #8fd4a4;
+  --violet: #a46cf5;
+  --pink: #d98ac9;
+  --teal: #6bc7d9;
+  --orange: #ff9412;
+  --terracotta: #d97757;
+  --magenta: #ff1e5e;
+  --accent: #007cf7;
+  --accent-text: #42a0ff;
+  --accent-strong: rgba(0, 124, 247, 0.34);
+  --success: #31cf76;
+  --danger: #fd2f3b;
+  --logo-eye: #040007;
+
+  /* cartões claros (cards coloridos) */
+  --paper-border: rgba(20, 20, 20, 0.16);
+  --paper-muted: rgba(20, 20, 20, 0.68);
+  --paper-chip: rgba(20, 20, 20, 0.1);
+
+  /* metal / vidro do número grande */
+  --metal-high: #4c4c4c;
+  --metal-core: #1f1f1f;
+  --metal-low: #343434;
+  --sheen-cool: rgba(150, 196, 255, 0.92);
+  --sheen-light: rgba(240, 244, 250, 0.98);
+  --sheen-warm: rgba(255, 184, 132, 0.94);
+
+  --hero-grid-line: rgba(214, 173, 242, 0.09);
+
+  /* tipografia */
+  --font-sans: "Inter Variable", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --text-hero: clamp(3rem, 8vw, 6.5rem);
+
+  /* forma e movimento */
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --dur-fast: 120ms;
+  --dur-normal: 160ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: linear(
+    0, 0.157, 0.349, 0.552, 0.747, 0.918, 1.057, 1.16, 1.225, 1.257, 1.259, 1.239, 1.204, 1.159, 1.111, 1.065, 1.023,
+    0.99, 0.965, 0.948, 0.94, 0.939, 0.943, 0.951, 0.961, 0.973, 0.984, 0.993, 1.002, 1.008, 1.012, 1.014, 1.015,
+    1.014, 1.012, 1.009, 1.007, 1.004, 1.002, 1, 1
+  );
+
+  --stagger-dur: 500ms;
+  --stagger-distance: 12px;
+  --stagger-step: 40ms;
+  --stagger-blur: 3px;
+  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --header-h: 76px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --page-max: 1280px;
+}

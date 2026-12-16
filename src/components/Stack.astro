@@ -1,0 +1,91 @@
+---
+import { skills } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
+import Machine from "./Machine.astro";
+---
+
+<section class="section stack" id="stack" aria-labelledby="stack-title">
+  <div class="section-inner">
+    <div class="section-heading center" data-reveal>
+      <h2 id="stack-title">Conheça a bancada.</h2>
+      <p>
+        Pressione uma tecla para trocar de stack e gire o botão para mudar a carga. A carinha de LED acompanha o seu
+        cursor.
+      </p>
+    </div>
+
+    <div data-reveal>
+      <Machine />
+    </div>
+
+    <div class="skills" data-reveal>
+      <h3 class="skills-title">Stack completa</h3>
+      <dl class="skills-grid">
+        {
+          skills.map((group) => (
+            <div class="skill-row">
+              <dt>{group.label}</dt>
+              <dd>
+                {group.items.map((item) => (
+                  <span class="chip">
+                    {item.icon && <BrandIcon slug={item.icon} size={13} />}
+                    {item.name}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills {
+    max-width: 960px;
+    margin: clamp(64px, 8vw, 96px) auto 0;
+  }
+
+  .skills-title {
+    margin: 0 0 18px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .skills-grid {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .skill-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  dt {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .skill-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+</style>

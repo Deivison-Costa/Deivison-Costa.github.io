@@ -1,0 +1,325 @@
+---
+import { education, experiences, profile, techIcon } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+---
+
+<section class="section experience" id="experiencia" aria-labelledby="experience-title">
+  <div class="section-inner">
+    <div class="exp-layout">
+      <aside class="exp-aside">
+        <div class="section-heading" data-reveal>
+          <h2 id="experience-title">Trajetória</h2>
+          <p>Do estágio em Java para Android à liderança de um projeto de visão computacional, passando por IoT, DevOps e genômica.</p>
+        </div>
+
+        <div class="edu" data-reveal>
+          <h3><Icon name="graduation" size={16} />Formação</h3>
+          <ul>
+            {
+              education.map((e) => (
+                <li>
+                  <b>{e.course}</b>
+                  <span>
+                    {e.school} · {e.start.slice(3)}–{e.end.slice(3)}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <h3><Icon name="globe" size={16} />Idiomas</h3>
+          <ul class="langs">
+            {
+              profile.languages.map((l) => (
+                <li>
+                  <b>{l.name}</b>
+                  <span>{l.level}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href={profile.cv} download>Baixar currículo completo <Icon name="download" size={16} /></a>
+        </div>
+      </aside>
+
+      <ol class="timeline">
+        {
+          experiences.map((e, i) => (
+            <li class="entry" data-reveal style={`--reveal-i:${Math.min(i, 3)}`}>
+              <span class:list={["dot", { current: e.current }]} aria-hidden="true" />
+              <details open={i < 3}>
+                <summary>
+                  <span class="period">
+                    {e.start} — {e.end}
+                  </span>
+                  <span class="role">{e.role}</span>
+                  <span class="company">
+                    {e.company}
+                    <span class="sector">{e.sector}</span>
+                  </span>
+                  <Icon name="chevron-down" size={18} class="chev" />
+                </summary>
+                <div class="entry-body">
+                  <p class="where">
+                    <Icon name="pin" size={13} />
+                    {e.location} · {e.mode}
+                  </p>
+                  <ul class="bullets">
+                    {e.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                  <div class="entry-stack">
+                    {e.stack.map((s) => (
+                      <span class="chip">
+                        {techIcon[s] && <BrandIcon slug={techIcon[s]} size={12} />}
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </details>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .exp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .exp-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+
+  .edu {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .edu h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .edu ul {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .edu li {
+    display: grid;
+    gap: 3px;
+  }
+
+  .edu b {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .edu span {
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  .edu .langs {
+    display: flex;
+    gap: 24px;
+  }
+
+  .timeline {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 28px;
+    list-style: none;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 5px;
+    width: 1px;
+    background: linear-gradient(var(--lilac), var(--card-border) 30%, var(--card-border));
+  }
+
+  .entry {
+    position: relative;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .dot {
+    position: absolute;
+    top: 25px;
+    left: -28px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--bg-canvas);
+    border-radius: 50%;
+    background: #4a4a4a;
+    box-shadow: 0 0 0 1px var(--card-border);
+  }
+
+  .dot.current {
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(97, 201, 133, 0.6);
+    animation: dot-ping 2s ease-out infinite;
+  }
+
+  @keyframes dot-ping {
+    to {
+      box-shadow: 0 0 0 9px rgba(97, 201, 133, 0);
+    }
+  }
+
+  summary {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 20px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--accent-strong);
+    border-radius: 8px;
+  }
+
+  .period {
+    grid-column: 1;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .role {
+    grid-column: 1;
+    color: var(--text-primary);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  .company {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  .sector {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(214, 173, 242, 0.12);
+    color: var(--lilac);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  summary :global(.chev) {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+    color: var(--text-muted);
+    transition: transform 300ms var(--ease-out);
+  }
+
+  details[open] summary :global(.chev) {
+    transform: rotate(180deg);
+  }
+
+  .entry-body {
+    padding: 0 0 24px;
+    animation: body-in 360ms var(--stagger-ease);
+  }
+
+  @keyframes body-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .where {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .bullets {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bullets li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .bullets li::before {
+    content: "";
+    position: absolute;
+    top: 0.65em;
+    left: 2px;
+    width: 6px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--text-dim);
+  }
+
+  .entry-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .exp-layout {
+      grid-template-columns: 1fr;
+    }
+    .exp-aside {
+      position: static;
+    }
+  }
+</style>
