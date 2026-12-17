@@ -34,8 +34,8 @@ const agents: Agent[] = [
     group: "Produção",
     unread: 2,
     stack: { slug: "nestjs", name: "NestJS" },
-    ask: "Processa um pedido de ponta a ponta e me mostra o fluxo.",
-    reply: "Pronto. O pedido passou pela API, virou evento na fila e foi persistido. Nenhuma mensagem ficou presa.",
+    ask: "Processa um pedido e me mostra o caminho que ele fez.",
+    reply: "Feito. O pedido entrou pela API, virou evento no RabbitMQ e foi salvo no Postgres.",
     steps: "4 passos · fila: 0 pendentes",
   },
   {
@@ -50,7 +50,7 @@ const agents: Agent[] = [
     unread: 1,
     stack: { slug: "react", name: "React" },
     ask: "Monta o mapa de veículos com telemetria ao vivo.",
-    reply: "Componente pronto, tipado e coberto por testes. Os marcadores atualizam conforme a telemetria chega.",
+    reply: "Pronto. O componente tem tipos e testes, e os marcadores se movem quando chega telemetria nova.",
     steps: "3 passos · testes passando",
   },
   {
@@ -79,7 +79,7 @@ const agents: Agent[] = [
     unread: 1,
     stack: { slug: "opencv", name: "OpenCV" },
     ask: "Como está o Pipe+?",
-    reply: "Modelos integrados ao Django, validados e documentados. Staging aprovado, seguindo para produção.",
+    reply: "Os modelos já estão no Django, validados e documentados. Staging aprovado; agora vai para produção.",
     steps: "4 etapas · Pipe+",
   },
   {

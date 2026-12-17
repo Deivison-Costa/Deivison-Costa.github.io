@@ -19,6 +19,8 @@ uniform float uHead;
 uniform float uImpact;
 uniform float uFlare;
 uniform vec3 uColor;
+// retângulos do texto do hero (x0, y0, x1, y1 em px CSS): o feixe enfraquece atrás deles
+uniform vec4 uAvoid[3];
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -36,6 +38,13 @@ float fbm(vec2 p) {
   return v;
 }
 
+float boxDist(vec2 p, vec4 r) {
+  vec2 c = (r.xy + r.zw) * 0.5;
+  vec2 h = (r.zw - r.xy) * 0.5;
+  vec2 d = abs(p - c) - h;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
   float dx = px.x - uSource.x;
@@ -51,6 +60,13 @@ void main() {
   float inner = exp(-abs(dx) / (5.0 + 9.0 * n)) * 0.55;
   float outer = exp(-abs(dx) / (36.0 + 60.0 * n2)) * 0.2;
   float beam = (core * 1.5 + inner + outer) * seg;
+
+  // atrás do texto o feixe vira só um fio, para não atrapalhar a leitura
+  float clear = 1.0;
+  for (int i = 0; i < 3; i++) {
+    if (uAvoid[i].z > uAvoid[i].x) clear = min(clear, smoothstep(-6.0, 28.0, boxDist(px, uAvoid[i])));
+  }
+  beam *= mix(0.16, 1.0, clear);
 
   // brilho na ponta enquanto desce
   float travelling = step(0.5, uHead - uSource.y) * (1.0 - uFlare);
@@ -147,6 +163,10 @@ export function initBeam() {
   const uImpact = u("uImpact");
   const uFlare = u("uFlare");
   const uColor = u("uColor");
+  const uAvoid = u("uAvoid");
+  const avoid = Array.from(document.querySelectorAll<HTMLElement>("[data-beam-avoid]")).slice(0, 3);
+  const avoidRects = new Float32Array(12);
+  const range = document.createRange();
   gl.uniform3f(uColor, 164 / 255, 108 / 255, 245 / 255);
 
   let scale = 1;
@@ -173,6 +193,13 @@ export function initBeam() {
     }
     // o feixe precisa cair sobre a janela
     sx = Math.min(Math.max(sx, p.left - c.left + 40), p.right - c.left - 40);
+    avoidRects.fill(0);
+    avoid.forEach((el, i) => {
+      // caixa do texto em si (não do bloco inteiro), para não apagar o feixe à toa
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      avoidRects.set([r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top], i * 4);
+    });
     return { sx, sy, impact: p.top - c.top };
   };
 
@@ -207,6 +234,7 @@ export function initBeam() {
     gl.uniform1f(uHead, Math.max(head, sy));
     gl.uniform1f(uImpact, impact);
     gl.uniform1f(uFlare, flare);
+    gl.uniform4fv(uAvoid, avoidRects);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     if (!reduced && visible && !document.hidden) requestAnimationFrame(render);

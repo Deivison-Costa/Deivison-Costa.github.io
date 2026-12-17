@@ -5,17 +5,17 @@ import Icon from "./Icon.astro";
 const companies = new Set(experiences.map((e) => e.company.split(" – ")[0].split(" (")[0])).size;
 const facts = [
   `${experiences.length} cargos em ${companies} organizações`,
-  "GCP, AWS e OCI em produção",
+  "GCP, AWS e OCI",
   "Remoto, híbrido e presencial",
 ];
 ---
 
 <section class="section numbers" id="numeros" aria-labelledby="numbers-title">
   <div class="section-inner numbers-inner">
-    <p class="numbers-eyebrow" data-reveal>Anos construindo software em produção</p>
+    <p class="numbers-eyebrow" data-reveal>Anos de experiência profissional</p>
     <div class="numbers-stage" data-lens-stage data-reveal>
       <h2 id="numbers-title" class="amount" data-amount={`${profile.yearsOfExperience}+`}>
-        <span class="visually-hidden">Mais de </span>{profile.yearsOfExperience}+<span class="visually-hidden"> anos de experiência</span>
+        <span class="visually-hidden">Mais de </span>{profile.yearsOfExperience}<span aria-hidden="true">+</span><span class="visually-hidden"> anos de experiência</span>
       </h2>
       <canvas class="lens-canvas" data-lens aria-hidden="true"></canvas>
     </div>

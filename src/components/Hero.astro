@@ -25,7 +25,7 @@ const sectors = [
   <div class="hero-copy" data-hero-copy>
     <p class="availability hero-line" style="--line:0">
       <span class="availability-new">{profile.yearsOfExperience}+ anos</span>
-      <span class="availability-copy">em produção em</span>
+      <span class="availability-copy">trabalhando com</span>
       {
         sectors.map((sector, i) =>
           sector === null ? (
@@ -47,7 +47,7 @@ const sectors = [
       }
     </p>
 
-    <h1 id="hero-title" class="hero-title hero-line" style="--line:1">
+    <h1 id="hero-title" class="hero-title hero-line" style="--line:1" data-beam-avoid>
       <span>Olá, eu sou</span>
       <span class="hero-title-brand">
         <Logo class="hero-logo" size="0.82em" />
@@ -55,13 +55,13 @@ const sectors = [
       </span>
     </h1>
 
-    <p class="hero-description hero-line" style="--line:2">
+    <p class="hero-description hero-line" style="--line:2" data-beam-avoid>
       {profile.role}. Construo backends principalmente em
       <span class="tech-inline"><BrandIcon slug="typescript" size={18} class="tech-inline-logo" />TypeScript</span> (Node.js, NestJS) e
       <span class="tech-inline"><BrandIcon slug="openjdk" size={18} class="tech-inline-logo" />Java</span> (Spring), e interfaces em
       <span class="tech-inline"><BrandIcon slug="react" size={18} class="tech-inline-logo" />React</span> e
-      <span class="tech-inline"><BrandIcon slug="angular" size={18} class="tech-inline-logo" />Angular</span>&nbsp;— de laboratórios de
-      genômica a plataformas de rastreamento veicular.
+      <span class="tech-inline"><BrandIcon slug="angular" size={18} class="tech-inline-logo" />Angular</span>. Hoje desenvolvo
+      software para laboratórios de genômica na ByMyCell.
     </p>
 
     <div class="hero-actions hero-line" style="--line:3">
@@ -413,12 +413,6 @@ const sectors = [
   }
 
   @media (max-width: 760px) {
-    /* no celular o feixe passa atrás do texto: um halo escuro mantém a leitura */
-    .hero-description {
-      text-shadow:
-        0 0 10px var(--bg-canvas),
-        0 0 22px var(--bg-canvas);
-    }
     .availability-copy,
     .availability-divider,
     .availability-extra {

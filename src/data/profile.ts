@@ -360,10 +360,10 @@ export const highlights: Highlight[] = [
   {
     id: "pipe",
     tag: "Visão computacional",
-    title: "Pipe+ da ideia à produção",
+    title: "Pipe+",
     company: "FUNARBE",
     description:
-      "Coordenei um sistema de reconhecimento facial: modelos OpenCV integrados a Django, validação, CI/CD e deploy em staging e produção na AWS.",
+      "Coordenei o sistema de reconhecimento facial da FUNARBE. Os modelos em OpenCV rodam dentro de aplicações Django, com CI/CD e deploy na AWS.",
     color: "lilac",
     icon: "scan",
   },
@@ -373,27 +373,27 @@ export const highlights: Highlight[] = [
     title: "Software para laboratórios",
     company: "ByMyCell · BlackGenn",
     description:
-      "Aplicações laboratoriais, de georreferenciamento e bioinformática com NestJS, FastAPI, React, RabbitMQ e Nextflow em GCP e OCI.",
+      "Aplicações web para laboratórios de genômica e bioinformática, feitas com NestJS, FastAPI e React. As análises rodam em pipelines Nextflow.",
     color: "green",
     icon: "dna",
   },
   {
     id: "tracking",
     tag: "Rastreamento veicular",
-    title: "Dados em movimento",
+    title: "Plataforma de rastreamento",
     company: "Nova GPS",
     description:
-      "Arquitetura de ingestão, séries temporais em InfluxDB e pagamentos multi-gateway na 4ª maior plataforma de rastreamento do Brasil.",
+      "Trabalhei na 4ª maior plataforma de rastreamento veicular do Brasil: ingestão de dados, séries temporais no InfluxDB e pagamentos com Banco Inter, Asaas, PayPal e Stripe.",
     color: "amber",
     icon: "route",
   },
   {
     id: "iot",
     tag: "IoT e DevOps",
-    title: "Sensores ao dashboard",
+    title: "IoT e monitoramento",
     company: "Agrisoft",
     description:
-      "Serviços IoT com MQTT e RabbitMQ, migração Spring Boot → NestJS e observabilidade com ELK, Prometheus e Grafana.",
+      "Escrevi serviços IoT com MQTT e RabbitMQ e migrei sistemas de Spring Boot para NestJS. Depois, como DevOps, montei o monitoramento com ELK, Prometheus e Grafana.",
     color: "blue",
     icon: "signal",
   },
@@ -414,7 +414,7 @@ export const faq = [
   },
   {
     q: "Já liderou projetos?",
-    a: "Liderei o Pipe+, um projeto de visão computacional para reconhecimento facial, da concepção à implantação em produção, coordenando modelos, testes, documentação e CI/CD.",
+    a: "Sim. Na FUNARBE, coordenei o Pipe+, um sistema de reconhecimento facial. Fiquei responsável pelos modelos, pelos testes, pela documentação e pelo CI/CD, até a implantação em produção.",
   },
   {
     q: "Trabalha remoto?",

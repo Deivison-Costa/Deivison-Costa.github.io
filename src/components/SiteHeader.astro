@@ -2,6 +2,7 @@
 import { nav, profile } from "../data/profile";
 import Icon from "./Icon.astro";
 import Logo from "./Logo.astro";
+import NavMenu from "./NavMenu.astro";
 ---
 
 <header class="site-header" data-header>
@@ -16,19 +17,7 @@ import Logo from "./Logo.astro";
     </a>
   </div>
 
-  <nav class="site-nav" aria-label="Seções">
-    <ul class="site-nav-track" data-nav-track>
-      {
-        nav.map((item) => (
-          <li>
-            <a class="site-nav-link" href={item.href} data-nav-link>
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
+  <NavMenu />
 
   <div class="header-actions">
     <a class="btn btn-sm btn-primary" href={profile.cv} download>
@@ -79,6 +68,20 @@ import Logo from "./Logo.astro";
     gap: 24px;
     margin: 0 auto;
     padding: 18px var(--gutter);
+  }
+
+  /* o topo desce suavemente ao abrir a página */
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header {
+      animation: header-enter 640ms var(--stagger-ease) backwards;
+    }
+  }
+
+  @keyframes header-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
   }
 
   .site-header::before {
@@ -146,64 +149,6 @@ import Logo from "./Logo.astro";
   }
 
   /* trilho da navegação com "pílula" que segue o hover */
-  .site-nav-track {
-    --x: 0px;
-    --w: 0px;
-    position: relative;
-    display: flex;
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.025);
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  }
-
-  .site-nav-track::before {
-    content: "";
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 0;
-    width: var(--w);
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.06);
-    transform: translateX(var(--x));
-    opacity: 0;
-    transition:
-      transform 360ms var(--ease),
-      width 360ms var(--ease),
-      opacity 200ms ease;
-  }
-
-  .site-nav-track[data-hovering]::before {
-    opacity: 1;
-  }
-
-  .site-nav-link {
-    position: relative;
-    display: block;
-    padding: 9px 16px;
-    border-radius: var(--radius-pill);
-    color: var(--text-secondary);
-    font-size: 13.5px;
-    font-weight: 500;
-    white-space: nowrap;
-    transition: color var(--dur-normal) ease;
-  }
-
-  .site-nav-link:hover,
-  .site-nav-link[aria-current="true"] {
-    color: var(--text-primary);
-  }
-
-  .site-nav-link:focus-visible {
-    outline: 0;
-    box-shadow: 0 0 0 2px var(--accent-strong);
-  }
-
   .header-actions {
     display: flex;
     align-items: center;
@@ -299,9 +244,6 @@ import Logo from "./Logo.astro";
     .site-header {
       grid-template-columns: 1fr auto;
     }
-    .site-nav {
-      display: none;
-    }
     .header-menu {
       display: inline-flex;
     }
@@ -337,21 +279,7 @@ import Logo from "./Logo.astro";
       { passive: true },
     );
 
-    // pílula do hover na navegação
-    const track = header.querySelector<HTMLElement>("[data-nav-track]");
     const links = Array.from(header.querySelectorAll<HTMLAnchorElement>("[data-nav-link]"));
-    if (track) {
-      for (const link of links) {
-        link.addEventListener("pointerenter", () => {
-          const t = track.getBoundingClientRect();
-          const r = link.getBoundingClientRect();
-          track.style.setProperty("--x", `${r.left - t.left}px`);
-          track.style.setProperty("--w", `${r.width}px`);
-          track.setAttribute("data-hovering", "");
-        });
-      }
-      track.addEventListener("pointerleave", () => track.removeAttribute("data-hovering"));
-    }
 
     // seção ativa
     const sections = links

@@ -29,14 +29,18 @@ const columns = [
 ] as { title: string; links: { label: string; href: string; external?: boolean; download?: boolean }[] }[];
 ---
 
-<footer class="footer">
+<footer class="footer" data-footer>
   <div class="footer-inner">
-    <div class="footer-brand">
+    <div class="footer-brand" data-footer-part>
       <a class="brand" href="#conteudo" aria-label="Voltar ao topo">
         <Logo size={32} />
         <span>{profile.displayName}</span>
       </a>
       <p>{profile.role}. {profile.headline}.</p>
+      <a class="footer-cta" href={profile.cv} download>
+        <span>Baixar currículo</span>
+        <Icon name="download" size={15} />
+      </a>
       <div class="socials">
         <a class="social" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" size={18} /></a>
         <a class="social" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" size={18} /></a>
@@ -45,7 +49,7 @@ const columns = [
       </div>
     </div>
 
-    <nav class="footer-cols" aria-label="Rodapé">
+    <nav class="footer-cols" aria-label="Rodapé" data-footer-part style="--part:1">
       {
         columns.map((col) => (
           <div>
@@ -65,12 +69,35 @@ const columns = [
     </nav>
   </div>
 
-  <div class="footer-bottom">
+  <div class="footer-bottom" data-footer-part style="--part:2">
     <span>© {year} {profile.name}</span>
+    <a class="status" href="#contato"><span class="status-dot" aria-hidden="true"></span>Aberto a novas oportunidades</a>
     <span class="made"><Icon name="pin" size={13} /> Feito em Ribeirão Preto, SP</span>
     <a class="to-top" href="#conteudo">Voltar ao topo <Icon name="arrow-up" size={14} /></a>
   </div>
 </footer>
+
+<script>
+  // o rodapé entra em três partes, com o mesmo desfoque das seções
+  const footer = document.querySelector<HTMLElement>("[data-footer]");
+  if (footer) {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      footer.setAttribute("data-shown", "");
+    } else {
+      footer.setAttribute("data-hidden", "");
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          footer.removeAttribute("data-hidden");
+          footer.setAttribute("data-shown", "");
+          io.disconnect();
+        },
+        { rootMargin: "0px 0px -25% 0px" },
+      );
+      io.observe(footer);
+    }
+  }
+</script>
 
 <style>
   .footer {
@@ -164,6 +191,59 @@ const columns = [
   .footer-cols a:hover,
   .footer-cols a:focus-visible {
     color: var(--text-primary);
+  }
+
+  /* entrada em partes (marca, colunas, linha final), como no rodapé do OpenBot */
+  [data-hidden] [data-footer-part] {
+    opacity: 0;
+  }
+
+  [data-shown] [data-footer-part] {
+    animation: footer-in 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--part, 0) * 110ms);
+  }
+
+  @keyframes footer-in {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translate3d(0, 6px, 0);
+    }
+  }
+
+  .footer-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 22px;
+    color: var(--text-primary);
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: color var(--dur-normal) ease;
+  }
+
+  .footer-cta:hover,
+  .footer-cta:focus-visible {
+    color: var(--lilac);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    transition: color var(--dur-normal) ease;
+  }
+
+  .status:hover {
+    color: var(--text-primary);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
   }
 
   .footer-bottom {

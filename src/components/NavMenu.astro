@@ -1,0 +1,746 @@
+---
+/*
+ * Navegação do topo com painéis (no estilo do menu do OpenBot): passar o mouse
+ * em Stack, Projetos, Experiência ou Contato abre um painel com uma prévia da
+ * seção. A moldura é uma só e muda de tamanho e posição entre os painéis; o
+ * conteúdo desliza para o lado de onde o mouse veio. Clicar no item continua
+ * levando à seção.
+ */
+import { experiences, highlights, nav, profile } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+
+const panels = new Set(["#stack", "#projetos", "#experiencia", "#contato"]);
+const tint: Record<string, string> = { lilac: "#d6adf2", green: "#61c985", amber: "#e3b866", blue: "#74b9ff" };
+
+const stack = [
+  { slug: "typescript", name: "TypeScript", sub: "Node.js, NestJS" },
+  { slug: "openjdk", name: "Java", sub: "Spring Boot" },
+  { slug: "react", name: "React", sub: "Frontend e React Native" },
+  { slug: "angular", name: "Angular", sub: "Frontend" },
+  { slug: "postgresql", name: "PostgreSQL", sub: "MySQL, InfluxDB" },
+  { slug: "rabbitmq", name: "RabbitMQ", sub: "Mensageria e MQTT" },
+  { slug: "docker", name: "Docker", sub: "Kubernetes" },
+  { slug: "googlecloud", name: "Nuvem", sub: "GCP, AWS e OCI" },
+];
+
+const [featured, ...otherProjects] = highlights;
+const recent = experiences.slice(0, 3);
+const contacts = [
+  { icon: "mail" as const, label: "E-mail", value: profile.email, href: `mailto:${profile.email}` },
+  { icon: "linkedin" as const, label: "LinkedIn", value: profile.linkedinHandle, href: profile.linkedin, external: true },
+  { icon: "github" as const, label: "GitHub", value: `@${profile.githubHandle}`, href: profile.github, external: true },
+  { icon: "whatsapp" as const, label: "WhatsApp", value: profile.phone, href: profile.whatsapp, external: true },
+  { icon: "file" as const, label: "Currículo", value: "PDF · 129 KB", href: profile.cv, download: true },
+];
+const panelId = (href: string) => `nav-panel-${href.slice(1)}`;
+---
+
+<nav class="site-nav" aria-label="Seções" data-nav>
+  <ul class="site-nav-track" data-nav-track>
+    {
+      nav.map((item) => (
+        <li>
+          <a
+            class="site-nav-link"
+            href={item.href}
+            data-nav-link
+            data-panel={panels.has(item.href) ? panelId(item.href) : undefined}
+            aria-controls={panels.has(item.href) ? panelId(item.href) : undefined}
+            aria-expanded={panels.has(item.href) ? "false" : undefined}
+          >
+            {item.label}
+            {panels.has(item.href) && <Icon name="chevron-down" size={12} class="nav-chevron" />}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="nav-surface" aria-hidden="true" data-nav-surface></div>
+
+  <!-- Stack -->
+  <div class="nav-panel panel-stack" id={panelId("#stack")} data-nav-panel>
+    <ul class="panel-grid">
+      {
+        stack.map((t) => (
+          <li>
+            <a class="panel-tech" href="#stack">
+              <span class="tech-mark">
+                <BrandIcon slug={t.slug} size={16} />
+              </span>
+              <span>
+                <b>{t.name}</b>
+                <small>{t.sub}</small>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="panel-footer">
+      <span>Mais de 40 tecnologias no currículo</span>
+      <a href="#stack">Stack completa <Icon name="arrow-right" size={13} /></a>
+    </div>
+  </div>
+
+  <!-- Projetos -->
+  <div class="nav-panel panel-projects" id={panelId("#projetos")} data-nav-panel>
+    <div class="panel-body">
+      <a class="panel-feature" href="#projetos" style={`--art:${tint[featured.color]}`}>
+        <span class="feature-art" aria-hidden="true"><Icon name={featured.icon} size={64} strokeWidth={1.1} /></span>
+        <span class="panel-badge">{featured.tag}</span>
+        <span class="feature-copy">
+          <b>{featured.title}</b>
+          <small>{featured.company}</small>
+        </span>
+      </a>
+      <ul class="panel-list">
+        {
+          otherProjects.map((p) => (
+            <li>
+              <a class="panel-row" href="#projetos" style={`--art:${tint[p.color]}`}>
+                <span class="row-art" aria-hidden="true">
+                  <Icon name={p.icon} size={18} strokeWidth={1.6} />
+                </span>
+                <span>
+                  <b>{p.title}</b>
+                  <small>
+                    {p.company} · {p.tag}
+                  </small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="panel-footer">
+      <span>Visão computacional, genômica, rastreamento e IoT</span>
+      <a href="#projetos">Ver projetos <Icon name="arrow-right" size={13} /></a>
+    </div>
+  </div>
+
+  <!-- Experiência -->
+  <div class="nav-panel panel-exp" id={panelId("#experiencia")} data-nav-panel>
+    <ul class="panel-list">
+      {
+        recent.map((e) => (
+          <li>
+            <a class="panel-row" href="#experiencia">
+              <span class="row-icon" aria-hidden="true">
+                <Icon name="briefcase" size={16} />
+              </span>
+              <span>
+                <b>
+                  {e.role}
+                  {e.current && <em class="now">Atual</em>}
+                </b>
+                <small>
+                  {e.company.split(" – ")[0]} · {e.start} – {e.end}
+                </small>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="panel-footer">
+      <span>{experiences.length} cargos desde {profile.careerStart}</span>
+      <a href="#experiencia">Trajetória completa <Icon name="arrow-right" size={13} /></a>
+    </div>
+  </div>
+
+  <!-- Contato -->
+  <div class="nav-panel panel-contact" id={panelId("#contato")} data-nav-panel>
+    <ul class="panel-list">
+      {
+        contacts.map((c) => (
+          <li>
+            <a
+              class="panel-row"
+              href={c.href}
+              target={c.external ? "_blank" : undefined}
+              rel={c.external ? "noopener" : undefined}
+              download={c.download || undefined}
+            >
+              <span class="row-icon" aria-hidden="true">
+                <Icon name={c.icon} size={16} />
+              </span>
+              <span>
+                <b>{c.label}</b>
+                <small>{c.value}</small>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="panel-footer">
+      <span>Ribeirão Preto, SP · UTC−3</span>
+      <a href="#contato">Ir para contato <Icon name="arrow-right" size={13} /></a>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  const track = nav?.querySelector<HTMLElement>("[data-nav-track]");
+  const surface = nav?.querySelector<HTMLElement>("[data-nav-surface]");
+  if (nav && track && surface) {
+    const OPEN_DELAY = 90;
+    const CLOSE_DELAY = 180;
+    const GUTTER = 16;
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-nav-link]"));
+    const panels = new Map<string, HTMLElement>();
+    nav.querySelectorAll<HTMLElement>("[data-nav-panel]").forEach((p) => panels.set(p.id, p));
+    const order = links.map((l) => l.dataset.panel ?? "");
+
+    let current: string | null = null;
+    let openTimer = 0;
+    let closeTimer = 0;
+
+    const clear = () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
+    };
+
+    // pílula que acompanha o item sob o mouse (ou o item com painel aberto)
+    const movePill = (link: HTMLElement) => {
+      const t = track.getBoundingClientRect();
+      const r = link.getBoundingClientRect();
+      track.style.setProperty("--x", `${r.left - t.left}px`);
+      track.style.setProperty("--w", `${r.width}px`);
+      track.setAttribute("data-hovering", "");
+    };
+
+    const place = (id: string) => {
+      const panel = panels.get(id);
+      const trigger = links.find((l) => l.dataset.panel === id);
+      if (!panel || !trigger) return;
+      const navBox = nav.getBoundingClientRect();
+      const tBox = trigger.getBoundingClientRect();
+      const w = panel.offsetWidth;
+      const h = panel.offsetHeight;
+      const centred = tBox.left + tBox.width / 2 - w / 2;
+      const fitted = Math.max(GUTTER, Math.min(centred, window.innerWidth - GUTTER - w));
+      const left = fitted - navBox.left;
+      panel.style.left = `${left}px`;
+      surface.style.setProperty("--sx", `${left}px`);
+      surface.style.setProperty("--sw", `${w}px`);
+      surface.style.setProperty("--sh", `${h}px`);
+      surface.style.setProperty("--so", `${tBox.left + tBox.width / 2 - fitted}px`);
+    };
+
+    const setExpanded = (id: string | null) => {
+      for (const l of links) if (l.dataset.panel) l.setAttribute("aria-expanded", String(l.dataset.panel === id));
+    };
+
+    const open = (id: string) => {
+      clear();
+      if (current === id) return;
+      const previous = current;
+      current = id;
+      const next = panels.get(id);
+      if (!next) return;
+
+      if (previous === null) {
+        // primeira abertura: posiciona sem animar a moldura
+        surface.setAttribute("data-instant", "");
+        place(id);
+        void surface.offsetWidth;
+        surface.removeAttribute("data-instant");
+        next.dataset.state = "enter";
+      } else {
+        const forward = order.indexOf(id) > order.indexOf(previous);
+        place(id);
+        const prev = panels.get(previous);
+        if (prev) prev.dataset.state = forward ? "to-start" : "to-end";
+        next.dataset.state = forward ? "from-end" : "from-start";
+      }
+      nav.setAttribute("data-open", "");
+      setExpanded(id);
+    };
+
+    const close = () => {
+      clear();
+      if (!current) return;
+      const panel = panels.get(current);
+      if (panel) panel.dataset.state = "exit";
+      current = null;
+      nav.removeAttribute("data-open");
+      track.removeAttribute("data-hovering");
+      setExpanded(null);
+    };
+
+    const scheduleClose = () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(close, CLOSE_DELAY);
+    };
+
+    const canHover = matchMedia("(hover: hover) and (pointer: fine)");
+
+    for (const link of links) {
+      link.addEventListener("pointerenter", () => {
+        movePill(link);
+        const id = link.dataset.panel;
+        window.clearTimeout(closeTimer);
+        window.clearTimeout(openTimer);
+        if (!canHover.matches) return;
+        if (!id) {
+          closeTimer = window.setTimeout(close, CLOSE_DELAY);
+          return;
+        }
+        openTimer = window.setTimeout(() => open(id), current ? 0 : OPEN_DELAY);
+      });
+      // teclado: seta para baixo abre o painel e foca o primeiro link
+      link.addEventListener("keydown", (event) => {
+        const id = link.dataset.panel;
+        if (event.key !== "ArrowDown" || !id) return;
+        event.preventDefault();
+        open(id);
+        panels.get(id)?.querySelector<HTMLElement>("a")?.focus();
+      });
+      link.addEventListener("click", close);
+    }
+
+    nav.addEventListener("pointerleave", scheduleClose);
+    nav.addEventListener("pointerenter", () => window.clearTimeout(closeTimer));
+    track.addEventListener("pointerleave", () => {
+      if (!current) track.removeAttribute("data-hovering");
+    });
+    for (const panel of panels.values()) {
+      panel.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement).closest("a")) close();
+      });
+    }
+    nav.addEventListener("focusout", (e) => {
+      if (!nav.contains(e.relatedTarget as Node)) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !current) return;
+      const trigger = links.find((l) => l.dataset.panel === current);
+      close();
+      trigger?.focus();
+    });
+    window.addEventListener("resize", () => current && place(current), { passive: true });
+    window.addEventListener("scroll", () => current && close(), { passive: true });
+  }
+</script>
+
+<style>
+  .site-nav {
+    position: relative;
+  }
+
+  .site-nav-track {
+    --x: 0px;
+    --w: 0px;
+    position: relative;
+    display: flex;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.025);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .site-nav-track::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: var(--w);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(var(--x));
+    opacity: 0;
+    transition:
+      transform 360ms var(--ease-drawer),
+      width 360ms var(--ease-drawer),
+      opacity 200ms ease;
+  }
+
+  .site-nav-track[data-hovering]::before {
+    opacity: 1;
+  }
+
+  .site-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 16px;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--dur-normal) ease;
+  }
+
+  .site-nav-link[data-panel] {
+    padding-right: 12px;
+  }
+
+  .site-nav-link:hover,
+  .site-nav-link[aria-current="true"],
+  .site-nav-link[aria-expanded="true"] {
+    color: var(--text-primary);
+  }
+
+  .site-nav-link:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--accent-strong);
+  }
+
+  .site-nav-link :global(.nav-chevron) {
+    color: var(--text-muted);
+    transition:
+      rotate 300ms var(--ease-drawer),
+      color 200ms ease;
+  }
+
+  .site-nav-link[aria-expanded="true"] :global(.nav-chevron) {
+    color: var(--text-primary);
+    rotate: 180deg;
+  }
+
+  /* moldura compartilhada: muda de posição e tamanho entre os painéis */
+  .nav-surface {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 0;
+    width: var(--sw, 0px);
+    height: var(--sh, 0px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    background: #1c1c1c;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 24px 60px -20px rgba(0, 0, 0, 0.75);
+    transform: translateX(var(--sx, 0px)) translateY(-6px) scale(0.98);
+    transform-origin: var(--so, 50%) top;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 320ms var(--ease-drawer),
+      width 320ms var(--ease-drawer),
+      height 320ms var(--ease-drawer),
+      opacity 180ms ease,
+      visibility 0s linear 320ms;
+  }
+
+  /* ponte invisível entre o item e o painel, para o mouse não "cair" no vão */
+  .nav-surface::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0 auto;
+    height: 14px;
+  }
+
+  [data-open] .nav-surface {
+    transform: translateX(var(--sx, 0px));
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 320ms var(--ease-drawer),
+      width 320ms var(--ease-drawer),
+      height 320ms var(--ease-drawer),
+      opacity 180ms ease;
+  }
+
+  .nav-surface[data-instant] {
+    transition: none;
+  }
+
+  .nav-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 1;
+    padding: 10px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .nav-panel[data-state="enter"],
+  .nav-panel[data-state="from-start"],
+  .nav-panel[data-state="from-end"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .nav-panel[data-state="enter"] {
+    animation: panel-enter 260ms var(--ease-drawer) backwards;
+  }
+  .nav-panel[data-state="from-end"] {
+    animation: panel-from-end 300ms var(--ease-drawer) backwards;
+  }
+  .nav-panel[data-state="from-start"] {
+    animation: panel-from-start 300ms var(--ease-drawer) backwards;
+  }
+  .nav-panel[data-state="to-start"] {
+    animation: panel-to-start 220ms var(--ease-drawer);
+  }
+  .nav-panel[data-state="to-end"] {
+    animation: panel-to-end 220ms var(--ease-drawer);
+  }
+  .nav-panel[data-state="exit"] {
+    animation: panel-exit 160ms ease;
+  }
+
+  @keyframes panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes panel-from-end {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+  @keyframes panel-from-start {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+  }
+  @keyframes panel-to-start {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: visible;
+      transform: translateX(-28px);
+    }
+  }
+  @keyframes panel-to-end {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: visible;
+      transform: translateX(28px);
+    }
+  }
+  @keyframes panel-exit {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: visible;
+    }
+  }
+
+  /* conteúdo dos painéis */
+  .nav-panel b {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .nav-panel small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .panel-list,
+  .panel-grid {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .panel-grid {
+    grid-template-columns: repeat(2, 1fr);
+    width: 440px;
+  }
+
+  .panel-row,
+  .panel-tech {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    transition: background-color 160ms ease;
+  }
+
+  .panel-row:hover,
+  .panel-tech:hover,
+  .panel-row:focus-visible,
+  .panel-tech:focus-visible {
+    outline: 0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .tech-mark,
+  .row-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+  }
+
+  .panel-projects .panel-body {
+    display: grid;
+    grid-template-columns: 210px 300px;
+    gap: 8px;
+  }
+
+  .panel-feature {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 196px;
+    padding: 14px;
+    overflow: hidden;
+    border-radius: 14px;
+    background:
+      radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, #fff 40%, transparent), transparent 55%),
+      linear-gradient(160deg, color-mix(in srgb, var(--art) 80%, #fff), var(--art) 55%, color-mix(in srgb, var(--art) 70%, #000));
+    color: var(--text-on-light);
+  }
+
+  .feature-art {
+    position: absolute;
+    top: 18px;
+    right: 14px;
+    color: rgba(20, 20, 20, 0.55);
+    transition: transform 500ms var(--spring);
+  }
+
+  .panel-feature:hover .feature-art {
+    transform: scale(1.06) rotate(-3deg);
+  }
+
+  .panel-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(20, 20, 20, 0.72);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .feature-copy b {
+    color: var(--text-on-light);
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .feature-copy small {
+    color: rgba(20, 20, 20, 0.66);
+  }
+
+  .row-art {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--art) 80%, #fff), var(--art) 60%, color-mix(in srgb, var(--art) 72%, #000));
+    color: rgba(20, 20, 20, 0.7);
+  }
+
+  .panel-exp {
+    width: 420px;
+  }
+
+  .now {
+    padding: 2px 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(97, 201, 133, 0.14);
+    color: var(--green);
+    font-size: 9.5px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .panel-contact {
+    width: 340px;
+  }
+
+  .panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 8px -10px -10px;
+    padding: 12px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 0 0 20px 20px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .panel-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-primary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .panel-footer a:hover {
+    color: var(--lilac);
+  }
+
+  /* no tablet e no celular a navegação vai para o menu do botão */
+  @media (max-width: 900px) {
+    .site-nav {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-panel {
+      animation: none !important;
+    }
+  }
+</style>

@@ -9,16 +9,16 @@ import Icon from "./Icon.astro";
       <div class="faq-heading">
         <div class="section-heading" data-reveal>
           <h2 id="faq-title">Perguntas</h2>
-          <p>Respostas curtas sobre stack, setores, infraestrutura e formato de trabalho.</p>
+          <p>O que costumam me perguntar em entrevistas e primeiras conversas.</p>
         </div>
         <div class="faq-contact" data-reveal>
           <a class="link-arrow" href={`mailto:${profile.email}`}>Pergunte outra coisa <Icon name="arrow-right" size={16} /></a>
         </div>
       </div>
-      <div class="faq-list" data-reveal>
+      <div class="faq-list">
         {
-          faq.map((item) => (
-            <details class="faq-item" name="faq">
+          faq.map((item, i) => (
+            <details class="faq-item" name="faq" data-reveal style={`--reveal-i:${i}`}>
               <summary>
                 {item.q}
                 <Icon name="chevron-down" size={16} class="chev" />
